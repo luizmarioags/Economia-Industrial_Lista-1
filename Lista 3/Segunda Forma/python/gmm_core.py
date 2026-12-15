@@ -30,6 +30,30 @@ def safe_inv(a: np.ndarray) -> np.ndarray:
     return np.linalg.pinv(np.asarray(a, dtype=float))
 
 
+def independent_instruments(W, Z, tol=1e-8):
+    """Índices (na ordem dada) dos instrumentos linearmente independentes dos
+    controles W e dos instrumentos anteriores.
+
+    Num único mercado, rival_x = total_x - x - own_x, e total_x é constante; por
+    isso os conjuntos own e rival são colineares com a constante e as
+    características, e ZBOTH tem só 3 colunas efetivas (ZNESTALL, 5 de 14).
+    Testar todas as colunas listadas com uma pseudo-inversa infla a estatística
+    F (31,7, 185 e 288 em vez de ~1, ~3 e ~7). O teste correto usa apenas as
+    colunas independentes, como o Stata faz ao omitir variáveis colineares.
+    """
+    W = np.asarray(W, dtype=float)
+    Z = np.asarray(Z, dtype=float)
+    keep = []
+    base = W.copy()
+    for j in range(Z.shape[1]):
+        z = Z[:, j]
+        r = z - base @ np.linalg.lstsq(base, z, rcond=None)[0]
+        if np.linalg.norm(r) > tol * max(np.linalg.norm(z), 1.0):
+            keep.append(j)
+            base = np.column_stack([base, z])
+    return keep
+
+
 def matrix(df: pd.DataFrame, cols: Iterable[str]) -> np.ndarray:
     return df.loc[:, list(cols)].astype(float).to_numpy()
 
@@ -173,7 +197,27 @@ def load_models(path: Path | None = None) -> dict[str, ModelResult]:
         return pickle.load(f)
 
 
+def effective_excluded(df: pd.DataFrame, controls: list[str], excluded: list[str]) -> list[str]:
+    """Subconjunto (na ordem dada) de instrumentos excluídos linearmente independentes."""
+    d = _complete(df, ["cons"] + controls + excluded)
+    keep = independent_instruments(matrix(d, ["cons"] + controls), matrix(d, excluded))
+    return [excluded[j] for j in keep]
+
+
+def partial_f_homoskedastic(df: pd.DataFrame, y: str, controls: list[str], excluded: list[str]) -> float:
+    """F parcial clássico (homocedástico) dos instrumentos excluídos."""
+    d = _complete(df, [y, "cons"] + controls + excluded)
+    Y = d[y].astype(float).to_numpy()
+    Xr = matrix(d, ["cons"] + controls)
+    Xf = matrix(d, ["cons"] + controls + excluded)
+    ur = Y - Xr @ np.linalg.lstsq(Xr, Y, rcond=None)[0]
+    uf = Y - Xf @ np.linalg.lstsq(Xf, Y, rcond=None)[0]
+    q = len(excluded)
+    return float(((ur @ ur - uf @ uf) / q) / ((uf @ uf) / (len(Y) - Xf.shape[1])))
+
+
 def wald_test_excluded(df: pd.DataFrame, y: str, controls: list[str], excluded: list[str]) -> dict:
+    excluded = effective_excluded(df, controls, excluded)
     xvars = ["cons"] + controls + excluded
     mod = fit_ols(df, y, xvars, xvars)
     b = np.array([mod.coefficients[v] for v in excluded])

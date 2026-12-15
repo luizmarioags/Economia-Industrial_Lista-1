@@ -17,6 +17,7 @@ from .diagnostics_aids import run_diagnostics
 from .elasticities_aids import calculate_elasticities
 from .estimate_aids import estimate_all
 from .prepare_aids_data import prepare_aids_data
+from .robustness_trend import estimate_trend_robustness
 from .summary_compare import summarize_comparison
 from .visualizations_aids import generate_visualizations
 
@@ -34,6 +35,7 @@ def run_all(
     calculate_elasticities(cfg, wbar_sample="full")
     generate_visualizations(cfg)
     run_diagnostics(cfg)
+    estimate_trend_robustness(cfg)
 
     if run_stata_comparison:
         compare_results(cfg)

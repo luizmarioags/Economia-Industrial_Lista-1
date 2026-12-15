@@ -52,6 +52,12 @@ foreach v in idProduct price shelf_price ad_price share_pct cals fat sugar {
 drop if lower(firm)=="basketof" | missing(segment)
 drop if missing(price, share_pct, cals, fat, sugar)
 
+* Precisão dupla em todas as variáveis criadas. Com o tipo padrão (float), as somas
+* own_x e rival_x perdiam precisão: a colinearidade exata rival_x = total_x - x - own_x
+* deixava de ser exata, o Stata não omitia os instrumentos redundantes e o F do
+* primeiro estágio variava com o arredondamento (1,10 numa forma, 1,90 na outra).
+set type double
+
 gen share = share_pct/100
 gen outside_share = $S0
 gen delta = ln(share) - ln($S0)

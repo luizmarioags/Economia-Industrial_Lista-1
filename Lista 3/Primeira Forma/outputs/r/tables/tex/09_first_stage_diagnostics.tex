@@ -3,16 +3,16 @@
 \caption{Diagnóstico de primeiro estágio}
 \label{tab:first-stage}
 \scriptsize
-\begin{tabular}{llllll}
+\begin{tabular}{lllllll}
 \hline
-endogenous\_variable & excluded\_instruments & partial\_F\_homoskedastic & robust\_Wald\_F\_manual & first\_stage\_R2 & specification
+endogenous\_variable & excluded\_instruments & effective\_instruments & partial\_F\_homoskedastic & robust\_Wald\_F\_manual & first\_stage\_R2 & specification
 \\
 \hline
-price & 6.0000 & 0.5819 & 31.6990 & 0.1812 & simple\_logit\_both
+price & 6.0000 & 3.0000 & 1.2511 & 1.0169 & 0.1812 & simple\_logit\_both
 \\
-price & 14.0000 & 0.7110 & 185.5557 & 0.3210 & nested\_logit
+price & 14.0000 & 5.0000 & 2.5507 & 3.3258 & 0.3210 & nested\_logit
 \\
-log\_share\_within\_nest & 14.0000 & 1.9574 & 288.2208 & 0.5253 & nested\_logit
+log\_share\_within\_nest & 14.0000 & 5.0000 & 7.0221 & 7.4317 & 0.5253 & nested\_logit
 \\
 \hline
 \end{tabular}

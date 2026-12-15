@@ -8,6 +8,7 @@ df <- readRDS(file.path(OUTDATA, "prepared_data_R.rds"))
 first_stage_diag <- tibble::tibble(
   endogenous_variable = character(),
   excluded_instruments = numeric(),
+  effective_instruments = numeric(),
   partial_F_homoskedastic = numeric(),
   robust_Wald_F_manual = numeric(),
   first_stage_R2 = numeric(),
@@ -16,12 +17,16 @@ first_stage_diag <- tibble::tibble(
 
 add_diag <- function(y, excluded, spec) {
   controls <- XVARS
-  r2 <- r2_ols(df, y, c("cons", controls, excluded))
-  rob <- wald_test_excluded(df, y, controls, excluded, robust = TRUE)
+  # Só instrumentos linearmente independentes (ZBOTH: 3 de 6; ZNESTALL: 5 de 14).
+  # Antes a coluna homocedástica repetia o F robusto.
+  eff <- effective_excluded(df, controls, excluded)
+  r2 <- r2_ols(df, y, c("cons", controls, eff))
+  rob <- wald_test_excluded(df, y, controls, eff, robust = TRUE)
   tibble::tibble(
     endogenous_variable = y,
     excluded_instruments = length(excluded),
-    partial_F_homoskedastic = rob$F,
+    effective_instruments = length(eff),
+    partial_F_homoskedastic = partial_f_homoskedastic(df, y, controls, eff),
     robust_Wald_F_manual = rob$F,
     first_stage_R2 = r2,
     specification = spec

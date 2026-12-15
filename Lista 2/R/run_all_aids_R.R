@@ -18,4 +18,5 @@ source("R/04_visualizations_aids_R.R")                # Gera gráficos e tabelas
 source("R/05_diagnostico_resultados_aids_R.R")   
 source("R/06_compara_resultados_R_Stata.R")
 source("R/07_resumo_comparacao_R_Stata.R")
+source("R/08_robustez_tendencia_R.R")                # Robustez: modelo final com tendência linear.
 message("Pacote AIDS em R concluído com sucesso.")    # Mostra mensagem final.

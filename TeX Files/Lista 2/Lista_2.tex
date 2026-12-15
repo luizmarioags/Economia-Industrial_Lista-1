@@ -1442,9 +1442,9 @@ A Tabela~\ref{tab:elasticidade-dispendio} e a Figura~\ref{fig:q7-elasticidades-d
 
 \input{tables/tab_elasticidades_marshallianas_hsym_stata.tex}
 
-A Tabela~\ref{tab:elasticidades-marshallianas} e a Figura~\ref{fig:q7-elasticidades-marshallianas} apresentam as elasticidades-preço Marshallianas, que combinam efeito-substituição e efeito-renda. As elasticidades próprias são negativas para carne bovina e vitela, carne suína e frango, como esperado pela teoria da demanda. A carne bovina e vitela apresenta demanda elástica, a carne suína fica próxima da elasticidade unitária, e o frango tem a maior sensibilidade ao próprio preço. Esses sinais são economicamente plausíveis em um mercado com substitutos próximos.
+A Tabela~\ref{tab:elasticidades-marshallianas} e a Figura~\ref{fig:q7-elasticidades-marshallianas} apresentam as elasticidades-preço Marshallianas, que combinam efeito-substituição e efeito-renda. As elasticidades próprias são negativas para carne bovina e vitela, carne suína e frango, como esperado pela teoria da demanda. A carne bovina e vitela apresenta demanda elástica, a carne suína fica próxima da elasticidade unitária, e o frango tem a maior sensibilidade ao próprio preço. Os sinais são os esperados, mas a magnitude do frango (\(-3{,}72\)) é alta para um bem alimentar; como a equação do frango é a omitida, seus parâmetros vêm das restrições de adição e herdam as distorções das demais equações. O exercício de robustez ao final desta questão mostra que essa magnitude depende da ausência de tendência no modelo.
 
-O resultado menos plausível aparece em pescados, cuja elasticidade própria Marshalliana é positiva. Como a teoria prevê elasticidade própria negativa para uma demanda ordinária bem comportada, esse sinal deve ser interpretado com cautela. Ele pode refletir agregação excessiva da categoria, mudanças de qualidade não observadas, baixa participação média no dispêndio, problemas de mensuração ou instabilidade dos parâmetros.
+O resultado menos plausível aparece em pescados, cuja elasticidade própria Marshalliana é positiva. Como a teoria prevê elasticidade própria negativa para uma demanda ordinária bem comportada, esse sinal deve ser interpretado com cautela. Ele pode refletir agregação excessiva da categoria, mudanças de qualidade não observadas, baixa participação média no dispêndio ou problemas de mensuração, mas o exercício de robustez ao final desta questão aponta uma causa mais concreta: a omissão de uma tendência temporal nas participações.
 
 As elasticidades cruzadas reforçam a leitura de substituição entre algumas carnes. Na Tabela~\ref{tab:elasticidades-marshallianas}, a demanda por carne bovina e vitela responde positivamente ao preço do frango, e a demanda por frango responde positivamente ao preço da carne bovina e vitela. O mesmo ocorre, em menor grau, entre carne suína e frango. Esses padrões são coerentes com a discussão da apostila sobre elasticidade-preço cruzada: sinais positivos indicam substituição, enquanto sinais negativos podem indicar complementaridade ou influência do efeito-renda nas elasticidades Marshallianas.
 
@@ -1467,6 +1467,28 @@ Mesmo assim, os problemas de regularidade não desaparecem completamente: a elas
     \caption{Matriz de elasticidades-preço compensadas.}
     \label{fig:q7-elasticidades-compensadas}
 \end{figure}
+
+\textbf{Robustez: tendência temporal.} Instrumentos fracos não explicam as elasticidades anômalas: o primeiro estágio dos preços é muito forte (estatísticas \(F\) entre 360 e 4.700 e \(R^2\) parcial próximo de 0,98), porque os preços anuais defasados praticamente reproduzem os preços correntes, e tratar os preços como exógenos produz elasticidades semelhantes. A explicação está na dinâmica da amostra. Entre 1970 e 2010, a participação dos pescados no dispêndio passa de 6,2\% para 14,3\%, a do frango de 13\% para 23\% e a da carne bovina cai de 54\% para 42\%, enquanto todos os log-preços crescem com o tempo (correlação com o ano entre 0,95 e 0,98). Sem um termo de tendência, o modelo atribui aos preços essas mudanças de preferências: o coeficiente \(\gamma_{44}\) dos pescados é \(0{,}168\) (\(t = 10\)), isto é, a participação dos pescados sobe quando o preço deles sobe.
+
+Para testar essa explicação, a especificação com homogeneidade e simetria foi reestimada com um termo \(\tau_g\,t\) em cada equação, com \(t = \text{ano} - 1990\) incluído também entre os instrumentos (a tendência do frango é obtida por adição). A Tabela~\ref{tab:robustez-tendencia} compara os resultados; as rotinas são os arquivos \texttt{08\_robustez\_tendencia} das pastas \texttt{stata/} e \texttt{R/} e o módulo \texttt{robustness\_trend.py} do pacote Python, e as três linguagens usam o mesmo estimador.
+
+\begin{table}[H]
+\centering
+\caption{Robustez: elasticidades próprias Marshallianas e diagnósticos com e sem tendência linear (homogeneidade e simetria, GMM em dois passos).}
+\label{tab:robustez-tendencia}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+ & Bovina & Suína & Frango & Pescados & \(J\) (valor-p) & Autovalor máx. \\
+ & & & & & & de Slutsky \\
+\midrule
+Especificação da lista & \(-1{,}360\) & \(-0{,}969\) & \(-3{,}719\) & \(0{,}486\) & \(36{,}41\) (\(<0{,}001\)) & \(0{,}110\) \\
+Com tendência linear   & \(-0{,}778\) & \(-0{,}596\) & \(-0{,}149\) & \(-0{,}112\) & \(10{,}38\) (\(0{,}110\)) & \(0{,}004\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Com a tendência, as quatro elasticidades próprias Marshallianas e as quatro compensadas passam a ser negativas, o teste \(J\) de sobreidentificação deixa de rejeitar o modelo ao nível de 5\% e o autovalor positivo da matriz de Slutsky praticamente desaparece. As tendências são significativas: a participação da carne bovina cai cerca de 0,4 ponto percentual por ano (\(t = -14{,}9\)) e a dos pescados sobe cerca de 0,09 ponto percentual por ano (\(t = 5{,}3\)). A elasticidade do frango, em particular, passa de \(-3{,}72\) para \(-0{,}15\), o que mostra que a magnitude obtida na especificação principal reflete a tendência omitida, e não a sensibilidade da demanda ao preço. A especificação pedida na lista continua sendo a principal; o exercício indica que suas elasticidades devem ser lidas com essa ressalva.
 
 % ------------------------------------------------
 \item \textbf{Testes das restrições teóricas.}

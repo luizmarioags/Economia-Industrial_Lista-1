@@ -49,6 +49,30 @@ class EstimationResult:
         return out
 
 
+def independent_instruments(W, Z, tol=1e-8):
+    """Índices (na ordem dada) dos instrumentos linearmente independentes dos
+    controles W e dos instrumentos anteriores.
+
+    Num único mercado, rival_x = total_x - x - own_x, e total_x é constante; por
+    isso os conjuntos own e rival são colineares com a constante e as
+    características, e ZBOTH tem só 3 colunas efetivas (ZNESTALL, 5 de 14).
+    Testar todas as colunas listadas com uma pseudo-inversa infla a estatística
+    F (31,7, 185 e 288 em vez de ~1, ~3 e ~7). O teste correto usa apenas as
+    colunas independentes, como o Stata faz ao omitir variáveis colineares.
+    """
+    W = np.asarray(W, dtype=float)
+    Z = np.asarray(Z, dtype=float)
+    keep = []
+    base = W.copy()
+    for j in range(Z.shape[1]):
+        z = Z[:, j]
+        r = z - base @ np.linalg.lstsq(base, z, rcond=None)[0]
+        if np.linalg.norm(r) > tol * max(np.linalg.norm(z), 1.0):
+            keep.append(j)
+            base = np.column_stack([base, z])
+    return keep
+
+
 def robust_ols_vcov(X, resid):
     n, k = X.shape
     meat = X.T @ (X * (resid ** 2)[:, None])
@@ -142,7 +166,11 @@ def first_stage_diagnostics(df, endog_vars, exog_vars, excluded_instr):
     rows = []
     n = len(df)
     W = add_const(df[exog_vars].to_numpy())
-    Z_excl = df[excluded_instr].to_numpy()
+    Z_all = df[excluded_instr].to_numpy()
+    q_listed = Z_all.shape[1]
+    keep = independent_instruments(W, Z_all)
+    excluded_instr = [excluded_instr[j] for j in keep]
+    Z_excl = Z_all[:, keep]
     Full = np.column_stack([W, Z_excl])
     q = Z_excl.shape[1]
     for endog in endog_vars:
@@ -164,7 +192,8 @@ def first_stage_diagnostics(df, endog_vars, exog_vars, excluded_instr):
         rows.append({
             "endogenous_variable": endog,
             "nobs": n,
-            "excluded_instruments": q,
+            "excluded_instruments": q_listed,
+            "effective_instruments": q,
             "partial_F_homoskedastic": f_partial,
             "robust_Wald_F_manual": robust_f,
             "first_stage_R2": 1 - rss_full / float(((y - y.mean()) @ (y - y.mean()))),

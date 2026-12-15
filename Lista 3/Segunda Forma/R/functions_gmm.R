@@ -153,7 +153,42 @@ load_models <- function(path = file.path(OUTDATA, "model_results_R.rds")) {
   readRDS(path)
 }
 
+# Índices (na ordem dada) dos instrumentos linearmente independentes dos controles W
+# e dos instrumentos anteriores. Num único mercado, rival_x = total_x - x - own_x
+# (total_x constante): own e rival são colineares, ZBOTH tem 3 colunas efetivas
+# (ZNESTALL, 5 de 14). Testar todas as colunas com pseudo-inversa inflava o F
+# (31,7, 185 e 288 em vez de ~1, ~3 e ~7). O Stata faz o mesmo ao omitir colineares.
+independent_instruments <- function(W, Z, tol = 1e-8) {
+  W <- as.matrix(W); Z <- as.matrix(Z)
+  keep <- integer(0); base <- W
+  for (j in seq_len(ncol(Z))) {
+    z <- Z[, j]
+    r <- qr.resid(qr(base), z)
+    if (sqrt(sum(r^2)) > tol * max(sqrt(sum(z^2)), 1)) {
+      keep <- c(keep, j); base <- cbind(base, z)
+    }
+  }
+  keep
+}
+
+effective_excluded <- function(df, controls, excluded) {
+  d <- df[stats::complete.cases(df[, c(controls, excluded)]), , drop = FALSE]
+  W <- cbind(1, as.matrix(d[, controls, drop = FALSE]))
+  excluded[independent_instruments(W, as.matrix(d[, excluded, drop = FALSE]))]
+}
+
+partial_f_homoskedastic <- function(df, y, controls, excluded) {
+  d <- df[stats::complete.cases(df[, c(y, controls, excluded)]), , drop = FALSE]
+  Y <- d[[y]]
+  Xr <- cbind(1, as.matrix(d[, controls, drop = FALSE]))
+  Xf <- cbind(Xr, as.matrix(d[, excluded, drop = FALSE]))
+  ur <- qr.resid(qr(Xr), Y); uf <- qr.resid(qr(Xf), Y)
+  q <- length(excluded)
+  ((sum(ur^2) - sum(uf^2)) / q) / (sum(uf^2) / (length(Y) - ncol(Xf)))
+}
+
 wald_test_excluded <- function(df, y, controls, excluded, robust = TRUE) {
+  excluded <- effective_excluded(df, controls, excluded)
   xvars <- c("cons", controls, excluded)
   mod <- fit_ols(df, y, xvars, bnames = xvars)
   b <- mod$coefficients[excluded]

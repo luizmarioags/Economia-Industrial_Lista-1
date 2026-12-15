@@ -1,4 +1,4 @@
-endogenous_variable,excluded_instruments,partial_F_homoskedastic,robust_Wald_F_manual,first_stage_R2,specification
-neg_price,6,31.69896857586508,31.69896857586508,0.18123771505589636,simple_logit_both
-neg_price,14,11.922856632510202,11.922856632510202,0.3209822464588368,nested_logit
-log_share_within_nest,14,3.035381617488013,3.035381617488013,0.525294688741909,nested_logit
+endogenous_variable,excluded_instruments,effective_instruments,partial_F_homoskedastic,robust_Wald_F_manual,first_stage_R2,specification
+neg_price,6,3,1.25113419325952,1.0168632178423849,0.1812377150558966,simple_logit_both
+neg_price,14,5,2.5506647691265623,3.3258422705460675,0.32098224645883633,nested_logit
+log_share_within_nest,14,5,7.022069775837279,7.431738269821858,0.5252946887419087,nested_logit

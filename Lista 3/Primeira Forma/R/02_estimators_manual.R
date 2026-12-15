@@ -179,8 +179,29 @@ nested_logit_numeric_elasticities <- function(df, fit, eps = 1e-6) {
   E
 }
 
+# Índices (na ordem dada) dos instrumentos linearmente independentes dos controles W
+# e dos instrumentos anteriores. Num único mercado, rival_x = total_x - x - own_x
+# (total_x constante): own e rival são colineares, ZBOTH tem 3 colunas efetivas
+# (ZNESTALL, 5 de 14). Testar todas as colunas com pseudo-inversa inflava o F
+# (31,7, 185 e 288 em vez de ~1, ~3 e ~7). O Stata faz o mesmo ao omitir colineares.
+independent_instruments <- function(W, Z, tol = 1e-8) {
+  W <- as.matrix(W); Z <- as.matrix(Z)
+  keep <- integer(0); base <- W
+  for (j in seq_len(ncol(Z))) {
+    z <- Z[, j]
+    r <- qr.resid(qr(base), z)
+    if (sqrt(sum(r^2)) > tol * max(sqrt(sum(z^2)), 1)) {
+      keep <- c(keep, j); base <- cbind(base, z)
+    }
+  }
+  keep
+}
+
 first_stage_diag <- function(df, endog_vars, exog_vars, excluded) {
   W <- add_const(df[, exog_vars, drop = FALSE])
+  q_listed <- length(excluded)
+  keep <- independent_instruments(W, as.matrix(df[, excluded, drop = FALSE]))
+  excluded <- excluded[keep]
   Zex <- as.matrix(df[, excluded, drop = FALSE])
   Full <- cbind(W, Zex)
   q <- ncol(Zex); n <- nrow(df)
@@ -195,7 +216,8 @@ first_stage_diag <- function(df, endog_vars, exog_vars, excluded) {
     b <- matrix(full$beta[(length(full$beta)-q+1):length(full$beta)], ncol = 1)
     Vb <- V[(ncol(Full)-q+1):ncol(Full), (ncol(Full)-q+1):ncol(Full), drop = FALSE]
     robustF <- as.numeric(t(b) %*% pinv(Vb) %*% b) / q
-    out[[e]] <- data.frame(endogenous_variable = e, excluded_instruments = q,
+    out[[e]] <- data.frame(endogenous_variable = e, excluded_instruments = q_listed,
+                           effective_instruments = q,
                            partial_F_homoskedastic = fpartial, robust_Wald_F_manual = robustF,
                            first_stage_R2 = 1 - rssf/sum((y - mean(y))^2))
   }

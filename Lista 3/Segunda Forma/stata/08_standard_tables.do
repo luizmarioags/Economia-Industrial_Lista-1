@@ -322,7 +322,7 @@ export_csv_tex, csv("$TABCsv/08_markups.csv") tex("$TABTEX/08_markups.tex") capt
 * 09. Diagnóstico de primeiro estágio
 * -------------------------
 tempfile fspost
-postfile fsh str32 endogenous_variable double excluded_instruments partial_F_homoskedastic robust_Wald_F_manual first_stage_R2 str24 specification using `fspost', replace
+postfile fsh str32 endogenous_variable double excluded_instruments effective_instruments partial_F_homoskedastic robust_Wald_F_manual first_stage_R2 str24 specification using `fspost', replace
 use "$OUTDATA/prepared_data_stata.dta", clear
 capture drop neg_price
 gen double neg_price = -price
@@ -340,7 +340,9 @@ scalar r2fs = e(r2)
 reg neg_price $XVARS $ZBOTH, vce(robust)
 test $ZBOTH
 scalar f_rob = r(F)
-post fsh ("price") (6) (f_homo) (f_rob) (r2fs) ("simple_logit_both")
+* r(df) = instrumentos efetivos (o Stata omite os colineares)
+scalar q_eff = r(df)
+post fsh ("price") (6) (q_eff) (f_homo) (f_rob) (r2fs) ("simple_logit_both")
 
 reg neg_price $XVARS $ZNESTALL
 test $ZNESTALL
@@ -349,7 +351,9 @@ scalar r2fs = e(r2)
 reg neg_price $XVARS $ZNESTALL, vce(robust)
 test $ZNESTALL
 scalar f_rob = r(F)
-post fsh ("price") (14) (f_homo) (f_rob) (r2fs) ("nested_logit")
+* r(df) = instrumentos efetivos (o Stata omite os colineares)
+scalar q_eff = r(df)
+post fsh ("price") (14) (q_eff) (f_homo) (f_rob) (r2fs) ("nested_logit")
 
 reg log_share_within_nest $XVARS $ZNESTALL
 test $ZNESTALL
@@ -358,7 +362,9 @@ scalar r2fs = e(r2)
 reg log_share_within_nest $XVARS $ZNESTALL, vce(robust)
 test $ZNESTALL
 scalar f_rob = r(F)
-post fsh ("log_share_within_nest") (14) (f_homo) (f_rob) (r2fs) ("nested_logit")
+* r(df) = instrumentos efetivos (o Stata omite os colineares)
+scalar q_eff = r(df)
+post fsh ("log_share_within_nest") (14) (q_eff) (f_homo) (f_rob) (r2fs) ("nested_logit")
 
 postclose fsh
 use `fspost', clear

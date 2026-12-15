@@ -30,6 +30,8 @@ display "Gráficos e Vizualizações"
 do "stata/05_visualizations_aids_stata.do"        // Gera gráficos e matrizes visuais.
 do "stata/06_extra_figs_aids_stata.do"
 do "stata/07_statistical_extra_figs_aids_stata.do"
+display "Robustez: modelo final com tendência linear"
+do "stata/08_robustez_tendencia_stata.do"
 
 display "#########################################################################"
 display "#                            FIM                                        #"
