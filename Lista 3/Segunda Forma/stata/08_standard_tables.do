@@ -333,34 +333,42 @@ global ZBOTH "$ZOWN $ZRIVAL"
 global ZNEST "n_same_nest_other n_rival_nest nest_own_cals nest_own_fat nest_own_sugar nest_rival_cals nest_rival_fat nest_rival_sugar"
 global ZNESTALL "$ZOWN $ZRIVAL $ZNEST"
 
-reg neg_price $XVARS $ZBOTH
-test $ZBOTH
+* Diagnóstico só com os instrumentos linearmente independentes: own e rival são
+* colineares num único mercado (ver stata/indep_instr.do).
+do "$ROOT/stata/indep_instr.do"
+indep_instr $ZBOTH, controls($XVARS)
+global ZBOTH_EFF "`r(varlist)'"
+indep_instr $ZNESTALL, controls($XVARS)
+global ZNESTALL_EFF "`r(varlist)'"
+
+reg neg_price $XVARS $ZBOTH_EFF
+test $ZBOTH_EFF
 scalar f_homo = r(F)
 scalar r2fs = e(r2)
-reg neg_price $XVARS $ZBOTH, vce(robust)
-test $ZBOTH
+reg neg_price $XVARS $ZBOTH_EFF, vce(robust)
+test $ZBOTH_EFF
 scalar f_rob = r(F)
 * r(df) = instrumentos efetivos (o Stata omite os colineares)
 scalar q_eff = r(df)
 post fsh ("price") (6) (q_eff) (f_homo) (f_rob) (r2fs) ("simple_logit_both")
 
-reg neg_price $XVARS $ZNESTALL
-test $ZNESTALL
+reg neg_price $XVARS $ZNESTALL_EFF
+test $ZNESTALL_EFF
 scalar f_homo = r(F)
 scalar r2fs = e(r2)
-reg neg_price $XVARS $ZNESTALL, vce(robust)
-test $ZNESTALL
+reg neg_price $XVARS $ZNESTALL_EFF, vce(robust)
+test $ZNESTALL_EFF
 scalar f_rob = r(F)
 * r(df) = instrumentos efetivos (o Stata omite os colineares)
 scalar q_eff = r(df)
 post fsh ("price") (14) (q_eff) (f_homo) (f_rob) (r2fs) ("nested_logit")
 
-reg log_share_within_nest $XVARS $ZNESTALL
-test $ZNESTALL
+reg log_share_within_nest $XVARS $ZNESTALL_EFF
+test $ZNESTALL_EFF
 scalar f_homo = r(F)
 scalar r2fs = e(r2)
-reg log_share_within_nest $XVARS $ZNESTALL, vce(robust)
-test $ZNESTALL
+reg log_share_within_nest $XVARS $ZNESTALL_EFF, vce(robust)
+test $ZNESTALL_EFF
 scalar f_rob = r(F)
 * r(df) = instrumentos efetivos (o Stata omite os colineares)
 scalar q_eff = r(df)

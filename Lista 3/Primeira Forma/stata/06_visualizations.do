@@ -256,14 +256,22 @@ global ZRIVAL "rival_cals rival_fat rival_sugar"
 global ZBOTH "$ZOWN $ZRIVAL"
 global ZNEST "n_same_nest_other n_rival_nest nest_own_cals nest_own_fat nest_own_sugar nest_rival_cals nest_rival_fat nest_rival_sugar"
 global ZNESTALL "$ZOWN $ZRIVAL $ZNEST"
-reg price $XVARS $ZBOTH, vce(robust)
-test $ZBOTH
+
+* Diagnóstico só com os instrumentos linearmente independentes: own e rival são
+* colineares num único mercado (ver stata/indep_instr.do).
+do "$ROOT/stata/indep_instr.do"
+indep_instr $ZBOTH, controls($XVARS)
+global ZBOTH_EFF "`r(varlist)'"
+indep_instr $ZNESTALL, controls($XVARS)
+global ZNESTALL_EFF "`r(varlist)'"
+reg price $XVARS $ZBOTH_EFF, vce(robust)
+test $ZBOTH_EFF
 scalar F_simple = r(F)
-reg price $XVARS $ZNESTALL, vce(robust)
-test $ZNESTALL
+reg price $XVARS $ZNESTALL_EFF, vce(robust)
+test $ZNESTALL_EFF
 scalar F_nested_price = r(F)
-reg log_share_within_nest $XVARS $ZNESTALL, vce(robust)
-test $ZNESTALL
+reg log_share_within_nest $XVARS $ZNESTALL_EFF, vce(robust)
+test $ZNESTALL_EFF
 scalar F_nested_lnsjg = r(F)
 clear
 set obs 3

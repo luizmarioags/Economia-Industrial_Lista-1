@@ -18,25 +18,33 @@ global ZBOTH "$ZOWN $ZRIVAL"
 global ZNEST "n_same_nest_other n_rival_nest nest_own_cals nest_own_fat nest_own_sugar nest_rival_cals nest_rival_fat nest_rival_sugar"
 global ZNESTALL "$ZOWN $ZRIVAL $ZNEST"
 
+* Diagnóstico só com os instrumentos linearmente independentes: own e rival são
+* colineares num único mercado (ver stata/indep_instr.do).
+do "$ROOT/stata/indep_instr.do"
+indep_instr $ZBOTH, controls($XVARS)
+global ZBOTH_EFF "`r(varlist)'"
+indep_instr $ZNESTALL, controls($XVARS)
+global ZNESTALL_EFF "`r(varlist)'"
+
 * Primeiro estágio do preço.
-reg price $XVARS $ZBOTH, vce(robust)
+reg price $XVARS $ZBOTH_EFF, vce(robust)
 eststo FS_price_simple
-test $ZBOTH
+test $ZBOTH_EFF
 
 * IV + weakivtest MO-P para uma endógena.
-ivregress 2sls delta $XVARS (price = $ZBOTH), vce(robust)
+ivregress 2sls delta $XVARS (price = $ZBOTH_EFF), vce(robust)
 capture noisily weakivtest
 
 * Nested: diagnósticos separados.
-reg price $XVARS $ZNESTALL, vce(robust)
+reg price $XVARS $ZNESTALL_EFF, vce(robust)
 eststo FS_price_nested
-test $ZNESTALL
-reg log_share_within_nest $XVARS $ZNESTALL, vce(robust)
+test $ZNESTALL_EFF
+reg log_share_within_nest $XVARS $ZNESTALL_EFF, vce(robust)
 eststo FS_lnsjgnested
-test $ZNESTALL
+test $ZNESTALL_EFF
 
 * IV nested e weakivtest. Para múltiplas endógenas, reportar também testes separados acima.
-ivregress 2sls delta $XVARS (price log_share_within_nest = $ZNESTALL), vce(robust)
+ivregress 2sls delta $XVARS (price log_share_within_nest = $ZNESTALL_EFF), vce(robust)
 capture noisily weakivtest
 
 * Exportação padronizada transferida para 08_standard_tables.do.
