@@ -5,7 +5,11 @@
 
 safe_solve <- function(A) {
   out <- tryCatch(solve(A), error = function(e) NULL)
-  if (is.null(out) || any(!is.finite(out))) MASS::ginv(A) else out
+  # Quando solve() falha (matriz singular, como Z'Z com ZBOTH, que é colinear), usa a
+  # pseudo-inversa com tolerância max(dim) * eps, a mesma do numpy. A tolerância
+  # padrão do MASS::ginv (sqrt(eps) ~ 1.5e-8) descartava direções legítimas de Z'Z
+  # mal escalada no nested logit (alpha = 0,4755 em vez de 0,4848, valor do Stata).
+  if (is.null(out) || any(!is.finite(out))) MASS::ginv(A, tol = max(dim(A)) * .Machine$double.eps) else out
 }
 
 as_matrix <- function(df, vars) {

@@ -16,14 +16,18 @@ import config
 
 
 def safe_inv(a: np.ndarray) -> np.ndarray:
-    """Inversa robusta: usa inversa usual quando possível e pseudo-inversa caso contrário."""
-    try:
-        inv = np.linalg.inv(a)
-        if np.all(np.isfinite(inv)):
-            return inv
-    except np.linalg.LinAlgError:
-        pass
-    return np.linalg.pinv(a)
+    """Inversa generalizada por SVD (pseudo-inversa de Moore-Penrose).
+
+    np.linalg.inv NÃO acusa erro em matrizes numericamente singulares: devolve
+    números finitos enormes e sem sentido. Isso acontecia com o conjunto de
+    instrumentos ZBOTH = ZOWN + ZRIVAL, que é exatamente colinear com a
+    constante e as características (rival_x = total_x - x - own_x num único
+    mercado). O resultado mudava de máquina para máquina (alpha = 5,18 ou 4,66,
+    com erro-padrão 0). A pseudo-inversa descarta as direções nulas, como o
+    Stata faz ao omitir instrumentos colineares, e coincide com a inversa
+    usual quando a matriz é bem condicionada.
+    """
+    return np.linalg.pinv(np.asarray(a, dtype=float))
 
 
 def matrix(df: pd.DataFrame, cols: Iterable[str]) -> np.ndarray:

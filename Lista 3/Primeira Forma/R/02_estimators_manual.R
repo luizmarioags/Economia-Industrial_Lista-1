@@ -4,7 +4,12 @@
 # As funções retornam listas padronizadas com coeficientes, erros-padrão, resíduos e tabelas exportáveis.
 
 # Estimadores manuais: MQO, 2SLS, GMM e diagnósticos
-pinv <- function(A, tol = 1e-10) {
+# Tolerância relativa max(dim) * eps, a mesma do numpy. A tolerância antiga (1e-10)
+# era grande demais para matrizes mal escaladas: com os instrumentos rival_* a razão
+# entre o menor e o maior valor singular de Z'Z é ~4e-11, e uma direção legítima era
+# descartada (alpha = -1,377 em vez de -1,303, que é o valor do Stata e do Python).
+# Direções realmente nulas, como as de ZBOTH (razão ~6e-22), continuam descartadas.
+pinv <- function(A, tol = max(dim(A)) * .Machine$double.eps) {
   s <- svd(A)
   keep <- s$d > tol * max(s$d)
   if (!any(keep)) return(matrix(0, nrow = ncol(A), ncol = nrow(A)))
