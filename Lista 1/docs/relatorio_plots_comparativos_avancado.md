@@ -2,15 +2,15 @@
 
 ## Arquivos usados — Questão 09
 
-- Stata: C:\Users\B03531855158\Documents\Replication\lista1EI_replication_package_v4_downloads_plots\output\tables\stata_question_09_comparative.csv
-- R: C:\Users\B03531855158\Documents\Replication\lista1EI_replication_package_v4_downloads_plots\output\tables\r_question_09_comparative.csv
-- Python: C:\Users\B03531855158\Documents\Replication\lista1EI_replication_package_v4_downloads_plots\output\tables\python_question_09_comparative.csv
+- Stata: output\tables\stata_question_09_comparative.csv
+- R: output\tables\r_question_09_comparative.csv
+- Python: output\tables\python_question_09_comparative.csv
 
 ## Arquivos usados — Questão 11 / AR
 
-- Stata: C:\Users\B03531855158\Documents\Replication\lista1EI_replication_package_v4_downloads_plots\output\tables\stata_question_11_ar_intervals.csv
-- R: C:\Users\B03531855158\Documents\Replication\lista1EI_replication_package_v4_downloads_plots\output\tables\r_question_11_ar_intervals.csv
-- Python: C:\Users\B03531855158\Documents\Replication\lista1EI_replication_package_v4_downloads_plots\output\tables\python_question_11_ar_intervals.csv
+- Stata: output\tables\stata_question_11_ar_intervals.csv
+- R: output\tables\r_question_11_ar_intervals.csv
+- Python: output\tables\python_question_11_ar_intervals.csv
 
 ## Gráficos gerados
 

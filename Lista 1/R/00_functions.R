@@ -2,7 +2,8 @@
 # Funções econométricas auxiliares: MQO, 2SLS, GMM, Hansen J, AR e MOP
 # CORREÇÕES APLICADAS:
 #   - mop_f_eff(): retorna NA de forma segura quando denominador == 0
-#   - ar_interval(): trata IC aberto/vazio com grade adaptativa e retorna p_min/p_max
+#   - ar_interval(): varredura completa + bisseção; reporta conjuntos AR que são
+#     união de intervalos e usa o p-valor limite (1º estágio) para caudas infinitas
 #   - Documentação inline aprimorada em todas as funções
 # -------------------------------------------------------------------
 
@@ -205,244 +206,149 @@ mop_cv_tsls_lista1 <- function(model) {
 }
 
 # -------------------------------------------------------------------
-# Intervalo Anderson-Rubin por inversão de grade adaptativa
-# CORREÇÕES APLICADAS:
-#   - Expansão automática da grade quando o IC toca bmin/bmax.
-#   - Reconhecimento de IC aberto à esquerda/direita após toques persistentes
-#     na mesma borda, evitando perseguir artificialmente -infinito/+infinito.
-#   - Caso nenhum beta0 seja aceito, a grade é expandida simetricamente até
-#     max_abs_beta; a grade final capada é efetivamente avaliada antes de
-#     declarar o IC vazio.
-#   - beta0_minp passa a ser o beta0 com MAIOR p-valor AR, alinhado ao Stata.
-#   - Retorna p_min, p_max, limites reportados e limites observados na grade.
+# Conjunto de confiança Anderson-Rubin: varredura completa + bisseção
+#
+# Algoritmo (idêntico nas versões Python, R e Stata do pacote):
+#   1. Varre beta0 em [-max_abs_beta, max_abs_beta] com passo coarse_step.
+#   2. Agrupa os pontos aceitos (p >= alpha) em componentes contíguas. O
+#      conjunto AR pode ser uma UNIÃO de intervalos disjuntos; com instrumento
+#      fraco, tipicamente (-inf, a] U [b, +inf).
+#   3. Refina cada fronteira interna por bisseção (n_bisect iterações).
+#   4. Uma componente que encosta em +-max_abs_beta só é declarada infinita se
+#      p_limit >= alpha. p_limit é o p-valor do teste dos instrumentos excluídos
+#      no primeiro estágio, que é o limite exato do p-valor AR quando
+#      |beta0| -> infinito (a estatística de Wald é invariante à escala de y_AR).
+#
+# Colunas mantidas por compatibilidade (Comparativo/):
+#   ar_low, ar_high: componente que contém beta0_minp (NA no lado aberto);
+#   ar_low_grid, ar_high_grid: a mesma componente limitada a +-max_abs_beta;
+#   open_left, open_right, empty_interval.
+# Colunas novas: ar_set, n_components, p_limit, set_unbounded.
+# Limitação: componentes ou lacunas mais estreitas que coarse_step podem não
+# ser detectadas.
 # -------------------------------------------------------------------
-ar_interval <- function(data, inst_vars,
-                        beta_grid = seq(-5, 2, by = 0.005),
-                        alpha = 0.05,
-                        expand_grid = TRUE,
-                        expand_by = 2,
-                        max_expand = 20,
-                        max_abs_beta = 100,
-                        min_tail_hits = 3,
-                        verbose = TRUE) {
-
+ar_pvalue_factory <- function(data, inst_vars) {
   keep_vars <- c("ln_q", "ln_pch", "ln_y", "ln_pb", inst_vars)
-  d         <- data[complete.cases(data[, keep_vars]), keep_vars]
-
+  d <- as.data.frame(data)[, keep_vars, drop = FALSE]
+  d <- d[complete.cases(d), , drop = FALSE]
   if (nrow(d) == 0) {
     stop("ar_interval: nenhuma observação completa para as variáveis informadas.")
   }
-  if (length(beta_grid) < 2) {
-    stop("ar_interval: beta_grid precisa ter pelo menos dois pontos.")
+  X_ar <- add_const(d[, c("ln_y", "ln_pb", inst_vars), drop = FALSE])
+  R <- matrix(0, nrow = length(inst_vars), ncol = ncol(X_ar))
+  inst_pos <- match(inst_vars, colnames(X_ar))
+  for (j in seq_along(inst_vars)) R[j, inst_pos[j]] <- 1
+
+  p_of <- function(y) {
+    fit <- ols_hc1(y, X_ar)
+    wald_test(fit$beta, fit$vcov, R, df_denom = fit$df)$p
+  }
+  list(
+    pval    = function(b0) p_of(d$ln_q - b0 * d$ln_pch),
+    p_limit = p_of(d$ln_pch),
+    n       = nrow(d)
+  )
+}
+
+ar_interval <- function(data, inst_vars,
+                        alpha = 0.05,
+                        max_abs_beta = 100,
+                        coarse_step = 0.05,
+                        n_bisect = 40,
+                        verbose = TRUE) {
+  label <- paste(inst_vars, collapse = "+")
+  f     <- ar_pvalue_factory(data, inst_vars)
+  B     <- max_abs_beta
+
+  n_steps <- round(2 * B / coarse_step)
+  grid    <- round(-B + coarse_step * (0:n_steps), 10)
+  pvals   <- vapply(grid, f$pval, numeric(1))
+  acc     <- pvals >= alpha
+  n       <- length(grid)
+
+  imax          <- which.max(pvals)
+  beta0_minp    <- grid[imax]
+  set_unbounded <- f$p_limit >= alpha
+
+  bisect <- function(lo_b, hi_b, lo_acc) {
+    for (it in seq_len(n_bisect)) {
+      mid <- (lo_b + hi_b) / 2
+      if ((f$pval(mid) >= alpha) == lo_acc) lo_b <- mid else hi_b <- mid
+    }
+    (lo_b + hi_b) / 2
   }
 
-  grid_initial_min <- min(beta_grid)
-  grid_initial_max <- max(beta_grid)
-  step             <- abs(beta_grid[2] - beta_grid[1])
-
-  eval_grid <- function(bg) {
-    accepted <- logical(length(bg))
-    pvals    <- rep(NA_real_, length(bg))
-
-    for (i in seq_along(bg)) {
-      b0   <- bg[i]
-      y_ar <- d$ln_q - b0 * d$ln_pch
-      X_ar <- add_const(d[, c("ln_y", "ln_pb", inst_vars), drop = FALSE])
-      fit  <- ols_hc1(y_ar, X_ar)
-
-      q        <- length(inst_vars)
-      R        <- matrix(0, nrow = q, ncol = ncol(X_ar))
-      inst_pos <- match(inst_vars, colnames(X_ar))
-      for (j in seq_len(q)) R[j, inst_pos[j]] <- 1
-
-      wt          <- wald_test(fit$beta, fit$vcov, R, df_denom = fit$df)
-      pvals[i]    <- wt$p
-      accepted[i] <- wt$p >= alpha
+  comps <- list()
+  i <- 1
+  while (i <= n) {
+    if (!acc[i]) { i <- i + 1; next }
+    j <- i
+    while (j + 1 <= n && acc[j + 1]) j <- j + 1
+    if (i == 1) {
+      low <- if (set_unbounded) -Inf else grid[1]
+      o_left <- set_unbounded
+    } else {
+      low <- bisect(grid[i - 1], grid[i], FALSE)
+      o_left <- FALSE
     }
-
-    gmin  <- min(bg)
-    gmax  <- max(bg)
-    p_min <- suppressWarnings(min(pvals, na.rm = TRUE))
-    p_max <- suppressWarnings(max(pvals, na.rm = TRUE))
-
-    if (!any(accepted)) {
-      beta0_minp <- if (is.finite(p_max)) mean(bg[pvals == p_max], na.rm = TRUE) else NA_real_
-      return(list(
-        accepted      = accepted,
-        pvals         = pvals,
-        low           = NA_real_,
-        high          = NA_real_,
-        beta0_minp    = beta0_minp,
-        p_min         = p_min,
-        p_max         = p_max,
-        open_left     = FALSE,
-        open_right    = FALSE,
-        grid_min      = gmin,
-        grid_max      = gmax,
-        npoints_final = length(bg)
-      ))
+    if (j == n) {
+      high <- if (set_unbounded) Inf else grid[n]
+      o_right <- set_unbounded
+    } else {
+      high <- bisect(grid[j], grid[j + 1], TRUE)
+      o_right <- FALSE
     }
-
-    low        <- min(bg[accepted])
-    high       <- max(bg[accepted])
-    beta0_minp <- mean(bg[pvals == p_max], na.rm = TRUE)
-
-    list(
-      accepted      = accepted,
-      pvals         = pvals,
-      low           = low,
-      high          = high,
-      beta0_minp    = beta0_minp,
-      p_min         = p_min,
-      p_max         = p_max,
-      open_left     = (low  <= gmin + step),
-      open_right    = (high >= gmax - step),
-      grid_min      = gmin,
-      grid_max      = gmax,
-      npoints_final = length(bg)
-    )
-  }
-
-  bmin <- max(min(beta_grid), -max_abs_beta)
-  bmax <- min(max(beta_grid),  max_abs_beta)
-
-  n_expand       <- 0
-  left_hits      <- 0
-  right_hits     <- 0
-  declared_left  <- FALSE
-  declared_right <- FALSE
-
-  repeat {
-    beta_grid_now <- seq(from = bmin, to = bmax, by = step)
-    # Garante que bmax entre na grade mesmo com arredondamento de ponto flutuante.
-    if (tail(beta_grid_now, 1) < bmax - step / 10) {
-      beta_grid_now <- c(beta_grid_now, bmax)
-    }
-
-    res <- eval_grid(beta_grid_now)
-
-    if (!any(res$accepted)) {
-      left_hits      <- 0
-      right_hits     <- 0
-      declared_left  <- FALSE
-      declared_right <- FALSE
-
-      can_expand_left  <- expand_grid && (bmin > -max_abs_beta)
-      can_expand_right <- expand_grid && (bmax <  max_abs_beta)
-      can_expand_more  <- (can_expand_left || can_expand_right) && n_expand < max_expand
-
-      if (can_expand_more) {
-        old_bmin <- bmin
-        old_bmax <- bmax
-        if (can_expand_left)  bmin <- max(-max_abs_beta, bmin - expand_by)
-        if (can_expand_right) bmax <- min( max_abs_beta, bmax + expand_by)
-
-        # Só conta expansão se a grade realmente mudou; isso evita encerrar antes
-        # de avaliar a grade capada em [-max_abs_beta, max_abs_beta].
-        if (!isTRUE(all.equal(old_bmin, bmin)) || !isTRUE(all.equal(old_bmax, bmax))) {
-          n_expand <- n_expand + 1
-          if (verbose) {
-            message(sprintf(
-              "ar_interval [%s]: sem região aceita; ampliando grade para [%.4f, %.4f] (expansão %d/%d).",
-              paste(inst_vars, collapse = "+"), bmin, bmax, n_expand, max_expand
-            ))
-          }
-          next
-        }
-      }
-
-      break
-    }
-
-    # Conta toques persistentes nas bordas. Se a mesma borda for tocada várias
-    # vezes consecutivas, a rotina interpreta o IC como aberto naquele lado.
-    if (res$open_left)  left_hits  <- left_hits + 1 else left_hits  <- 0
-    if (res$open_right) right_hits <- right_hits + 1 else right_hits <- 0
-
-    if (res$open_left  && left_hits  >= min_tail_hits) declared_left  <- TRUE
-    if (res$open_right && right_hits >= min_tail_hits) declared_right <- TRUE
-
-    need_left  <- res$open_left  && !declared_left
-    need_right <- res$open_right && !declared_right
-
-    can_expand_left  <- expand_grid && need_left  && (bmin > -max_abs_beta)
-    can_expand_right <- expand_grid && need_right && (bmax <  max_abs_beta)
-    can_expand_more  <- (can_expand_left || can_expand_right) && n_expand < max_expand
-
-    if (can_expand_more) {
-      old_bmin <- bmin
-      old_bmax <- bmax
-      if (can_expand_left)  bmin <- max(-max_abs_beta, bmin - expand_by)
-      if (can_expand_right) bmax <- min( max_abs_beta, bmax + expand_by)
-
-      if (!isTRUE(all.equal(old_bmin, bmin)) || !isTRUE(all.equal(old_bmax, bmax))) {
-        n_expand <- n_expand + 1
-        if (verbose) {
-          lados <- paste(c(if (can_expand_left) "esquerda" else NULL,
-                           if (can_expand_right) "direita" else NULL), collapse = " e ")
-          message(sprintf(
-            "ar_interval [%s]: IC tocou borda (%s); ampliando grade para [%.4f, %.4f] (expansão %d/%d).",
-            paste(inst_vars, collapse = "+"), lados, bmin, bmax, n_expand, max_expand
-          ))
-        }
-        next
-      }
-    }
-
-    break
-  }
-
-  has_accept <- any(res$accepted)
-
-  final_open_left <- has_accept && res$open_left &&
-    (declared_left || bmin <= -max_abs_beta || n_expand >= max_expand)
-  final_open_right <- has_accept && res$open_right &&
-    (declared_right || bmax >= max_abs_beta || n_expand >= max_expand)
-
-  ar_low_report  <- if (has_accept && !final_open_left)  res$low  else NA_real_
-  ar_high_report <- if (has_accept && !final_open_right) res$high else NA_real_
-
-  if (!has_accept) {
-    warning(sprintf(
-      "ar_interval [%s]: nenhum beta0 aceito após %d expansão(ões). O IC AR foi tratado como vazio na grade final [%.4f, %.4f].",
-      paste(inst_vars, collapse = "+"), n_expand, res$grid_min, res$grid_max
-    ))
-  } else {
-    if (final_open_left) {
+    if ((i == 1 || j == n) && !set_unbounded) {
       warning(sprintf(
-        "ar_interval [%s]: IC AR tratado como aberto à esquerda; menor beta aceito na grade final = %.4f.",
-        paste(inst_vars, collapse = "+"), res$low
-      ))
+        "ar_interval [%s]: componente encosta em +-%g, mas p_limit=%.4f < alpha; o conjunto é limitado e pode se estender além da grade. Aumente max_abs_beta.",
+        label, B, f$p_limit))
     }
-    if (final_open_right) {
-      warning(sprintf(
-        "ar_interval [%s]: IC AR tratado como aberto à direita; maior beta aceito na grade final = %.4f.",
-        paste(inst_vars, collapse = "+"), res$high
-      ))
-    }
+    comps[[length(comps) + 1]] <- list(low = low, high = high, open_left = o_left,
+                                       open_right = o_right, i = i, j = j)
+    i <- j + 1
+  }
+
+  fmt_comp <- function(cc) {
+    lo <- if (is.infinite(cc$low))  "(-inf" else sprintf("[%.4f", cc$low)
+    hi <- if (is.infinite(cc$high)) "+inf)" else sprintf("%.4f]", cc$high)
+    paste0(lo, ", ", hi)
+  }
+
+  empty  <- length(comps) == 0
+  ar_set <- if (empty) "vazio" else paste(vapply(comps, fmt_comp, character(1)), collapse = " U ")
+
+  main <- NULL
+  if (!empty) {
+    hit  <- vapply(comps, function(cc) cc$i <= imax && imax <= cc$j, logical(1))
+    main <- if (any(hit)) comps[[which(hit)[1]]] else comps[[1]]
+  }
+
+  if (verbose) {
+    message(sprintf("ar_interval [%s]: conjunto AR = %s | p_limit = %.6f | componentes = %d",
+                    label, ar_set, f$p_limit, length(comps)))
   }
 
   data.frame(
-    ar_low           = ar_low_report,
-    ar_high          = ar_high_report,
-    ar_low_grid      = res$low,
-    ar_high_grid     = res$high,
-    beta0_minp       = res$beta0_minp,
-    p_min            = res$p_min,
-    p_max            = res$p_max,
-    grid_initial_min = grid_initial_min,
-    grid_initial_max = grid_initial_max,
-    grid_min         = res$grid_min,
-    grid_max         = res$grid_max,
-    grid_step        = step,
-    n_expand         = n_expand,
-    npoints_final    = res$npoints_final,
-    max_abs_beta     = max_abs_beta,
-    min_tail_hits    = min_tail_hits,
-    tail_hits_left   = left_hits,
-    tail_hits_right  = right_hits,
-    open_left        = final_open_left,
-    open_right       = final_open_right,
-    empty_interval   = !has_accept
+    N              = f$n,
+    ar_low         = if (empty || main$open_left)  NA_real_ else main$low,
+    ar_high        = if (empty || main$open_right) NA_real_ else main$high,
+    ar_low_grid    = if (empty) NA_real_ else max(main$low, -B),
+    ar_high_grid   = if (empty) NA_real_ else min(main$high, B),
+    beta0_minp     = beta0_minp,
+    p_min          = min(pvals),
+    p_max          = max(pvals),
+    grid_min       = -B,
+    grid_max       = B,
+    grid_step      = coarse_step,
+    n_expand       = 0L,
+    npoints_final  = n,
+    open_left      = if (empty) FALSE else main$open_left,
+    open_right     = if (empty) FALSE else main$open_right,
+    empty_interval = empty,
+    n_components   = length(comps),
+    ar_set         = ar_set,
+    p_limit        = f$p_limit,
+    set_unbounded  = set_unbounded,
+    stringsAsFactors = FALSE
   )
 }

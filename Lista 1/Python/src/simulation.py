@@ -5,6 +5,11 @@ CORREÇÕES APLICADAS:
   - Estimador MQO de referência rodado em cada replicação (b_ols)
   - Tabela final: pi, b_iv, b_ols, bias_iv, sd_iv, f_fs, cov_iv
   - Gráficos adicionais: convergência IV->OLS e F médio do 1º estágio por pi
+  - Com um único instrumento, o estimador IV não tem média nem variância
+    finitas; média e desvio-padrão das replicações são instáveis quando o
+    instrumento é fraco. A tabela passa a trazer mediana e quartis (med_iv,
+    p25_iv, p75_iv, iqr_iv, med_ols) e os gráficos usam essas medidas.
+    As colunas antigas (b_iv, sd_iv, ...) foram mantidas para comparação.
 """
 import numpy as np
 import pandas as pd
@@ -55,6 +60,8 @@ def simulate_strength(pi_strength: float, reps: int = 250,
     estimates_ols = np.asarray(estimates_ols)
     f_stats       = np.asarray(f_stats)
 
+    p25_iv, med_iv, p75_iv = np.percentile(estimates_iv, [25, 50, 75])
+
     return {
         "pi":    pi_strength,
         "b_iv":  estimates_iv.mean(),
@@ -63,6 +70,13 @@ def simulate_strength(pi_strength: float, reps: int = 250,
         "sd_iv": estimates_iv.std(ddof=1),
         "f_fs":  f_stats.mean(),              # CORREÇÃO: F médio do 1º estágio
         "cov_iv": np.mean(covered),
+        # Medidas robustas (o IV exatamente identificado não tem momentos finitos)
+        "med_iv": med_iv,
+        "p25_iv": p25_iv,
+        "p75_iv": p75_iv,
+        "iqr_iv": p75_iv - p25_iv,
+        "med_ols": float(np.median(estimates_ols)),
+        "bias_med_iv": med_iv - beta_true,
     }
 
 
@@ -76,8 +90,9 @@ def run_simulation() -> None:
     for pi in pi_values:
         log_step(f"  Simulando pi={pi}")
         result = simulate_strength(pi)
-        log_step(f"    IV={result['b_iv']:.4f} | OLS={result['b_ols']:.4f} | "
-                 f"viés={result['bias_iv']:.4f} | sd={result['sd_iv']:.4f} | "
+        log_step(f"    IV mediana={result['med_iv']:.4f} | IQR={result['iqr_iv']:.4f} | "
+                 f"OLS mediana={result['med_ols']:.4f} | "
+                 f"(média IV={result['b_iv']:.4f}, sd={result['sd_iv']:.4f}) | "
                  f"F_fs={result['f_fs']:.2f} | cobertura={result['cov_iv']:.4f}")
         rows.append(result)
 
@@ -89,25 +104,27 @@ def run_simulation() -> None:
     # Gráficos
     # -------------------------------------------------------------------
 
-    # Gráfico 1: dispersão do estimador IV por pi.
+    # Gráfico 1: dispersão robusta (intervalo interquartil) do estimador IV por pi.
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.plot(sim["pi"], sim["sd_iv"], "o-", color="navy")
+    ax.plot(sim["pi"], sim["iqr_iv"], "o-", color="navy")
     ax.set_title("Simulação: dispersão do IV quando o instrumento enfraquece")
     ax.set_xlabel("Força do instrumento (pi)")
-    ax.set_ylabel("Desvio-padrão do estimador IV")
+    ax.set_ylabel("Intervalo interquartil do estimador IV")
     fig.tight_layout()
     fig.savefig(FIGS / "python_fig06_simulation_sd.png", dpi=300)
     plt.close(fig)
     log_step("Gráfico salvo: output/figures/python_fig06_simulation_sd.png")
 
-    # CORREÇÃO: Gráfico 2 — convergência IV -> OLS quando pi -> 0.
+    # Gráfico 2 — medianas: IV se aproxima do OLS quando pi -> 0.
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.plot(sim["pi"], sim["b_iv"],  "o-", color="navy",    label="IV médio")
-    ax.plot(sim["pi"], sim["b_ols"], "s--", color="firebrick", label="OLS médio")
+    ax.fill_between(sim["pi"], sim["p25_iv"], sim["p75_iv"], color="navy", alpha=0.15,
+                    label="IV: 25%–75%")
+    ax.plot(sim["pi"], sim["med_iv"],  "o-", color="navy",    label="IV (mediana)")
+    ax.plot(sim["pi"], sim["med_ols"], "s--", color="firebrick", label="OLS (mediana)")
     ax.axhline(-1, linestyle=":", color="gray", label="Valor verdadeiro (beta = -1)")
-    ax.set_title("IV converge para OLS quando instrumento enfraquece")
+    ax.set_title("IV se aproxima do OLS quando o instrumento enfraquece")
     ax.set_xlabel("Força do instrumento (pi)")
-    ax.set_ylabel("Estimativa média de beta")
+    ax.set_ylabel("Estimativa de beta (mediana das replicações)")
     ax.legend()
     fig.tight_layout()
     fig.savefig(FIGS / "python_fig07_simulation_bias_convergence.png", dpi=300)

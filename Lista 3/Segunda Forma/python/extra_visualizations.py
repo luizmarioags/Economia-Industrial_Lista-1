@@ -64,7 +64,7 @@ def main():
         groups = [g["xi_gmm_both"].dropna().to_numpy() for _, g in work.groupby("firm")]
         labels = [str(k) for k, _ in work.groupby("firm")]
         plt.figure()
-        plt.boxplot(groups, tick_labels=labels, vert=False)
+        plt.boxplot(groups, tick_labels=labels, orientation="horizontal")
         plt.xlabel("xi_j estimado")
         plt.title("Resíduos estruturais por firma")
         savefig("extra_06_structural_residuals_by_firm")

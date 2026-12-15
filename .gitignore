@@ -1,0 +1,29 @@
+# Ambientes virtuais Python (recrie com: python -m venv .venv && pip install -r requirements.txt)
+.venv/
+venv/
+env/
+
+# Caches do Python
+__pycache__/
+*.py[cod]
+
+# R / RStudio
+.Rhistory
+.RData
+.Rproj.user/
+
+# Stata: arquivos temporários
+*.tmp
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# LaTeX: arquivos auxiliares de compilação
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.out
+*.toc

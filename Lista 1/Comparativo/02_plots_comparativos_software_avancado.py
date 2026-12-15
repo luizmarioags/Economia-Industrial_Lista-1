@@ -624,16 +624,24 @@ def write_markdown_report(
     summary: pd.DataFrame,
 ) -> None:
     docs_dir.mkdir(parents=True, exist_ok=True)
+
+    def _show(path: Optional[Path]) -> str:
+        """Caminho relativo à raiz da lista, para não gravar caminhos da máquina local."""
+        if path is None:
+            return "não encontrado"
+        try:
+            return Path(path).resolve().relative_to(docs_dir.resolve().parent).as_posix()
+        except ValueError:
+            return Path(path).name
+
     lines = []
     lines.append("# Relatório dos plots comparativos avançados\n\n")
     lines.append("## Arquivos usados — Questão 09\n\n")
     for software in SOFTWARE_ORDER:
-        path = used_q09.get(software)
-        lines.append(f"- {software}: {path if path is not None else 'não encontrado'}\n")
+        lines.append(f"- {software}: {_show(used_q09.get(software))}\n")
     lines.append("\n## Arquivos usados — Questão 11 / AR\n\n")
     for software in SOFTWARE_ORDER:
-        path = used_ar.get(software)
-        lines.append(f"- {software}: {path if path is not None else 'não encontrado'}\n")
+        lines.append(f"- {software}: {_show(used_ar.get(software))}\n")
 
     lines.append("\n## Gráficos gerados\n\n")
     for p in sorted(figs_dir.glob("*.png")):

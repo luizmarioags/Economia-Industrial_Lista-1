@@ -439,9 +439,8 @@ di as text "[Stata] Figura salva em PDF: output/figures/stata_fig11_gmm_beta_han
 
  Observação:
    Esta figura NÃO depende da base tratada em data/processed.
-   Ela carrega diretamente a mesma base bruta usada em 01_prepare_data.do:
-       1) $RAW/chicken.dta, se existir;
-       2) $RAW/chicken.csv, caso contrário.
+   Ela carrega diretamente a mesma base bruta usada em 01_prepare_data.do
+   ($RAW/chicken.dta).
 ********************************************************************/
 
 di as text _newline "[Stata] Gerando Figura 6: EATEX/MEATEX e preço real da carne bovina"
@@ -453,27 +452,13 @@ clear
 * ---------------------------------------------------------------------------
 
 capture confirm file "$RAW/chicken.dta"
-
-if !_rc {
-    di as text "[Stata] Fonte usada: data/raw/chicken.dta"
-    use "$RAW/chicken.dta", clear
+if _rc {
+    di as error "[Stata] Não encontrei $RAW/chicken.dta."
+    di as error "[Stata] O chicken.csv não serve como substituto: os decimais foram perdidos."
+    exit 601
 }
-else {
-    capture confirm file "$RAW/chicken.csv"
-
-    if !_rc {
-        di as text "[Stata] Fonte usada: data/raw/chicken.csv com separador ';'"
-        import delimited "$RAW/chicken.csv", delimiter(";") varnames(1) clear case(lower)
-        destring, replace ignore(" ")
-    }
-    else {
-        di as error "[Stata] Não encontrei a base bruta."
-        di as error "[Stata] Verifique se existe:"
-        di as error "        $RAW/chicken.dta"
-        di as error "        $RAW/chicken.csv"
-        exit 601
-    }
-}
+di as text "[Stata] Fonte usada: data/raw/chicken.dta"
+use "$RAW/chicken.dta", clear
 
 * Padroniza nomes para minúsculas, como no 01_prepare_data.do.
 rename *, lower
@@ -504,63 +489,7 @@ if !_rc {
 }
 
 * ---------------------------------------------------------------------------
-* 2. Aplica as mesmas correções de escala do 01_prepare_data.do
-* ---------------------------------------------------------------------------
-
-di as text "[Stata] Aplicando regras de correção de escala"
-
-capture confirm variable year
-if !_rc {
-    replace year = year/1000 if year > 9999
-}
-
-capture confirm variable q
-if !_rc {
-    replace q = q/100000 if q > 1000
-}
-
-capture confirm variable y
-if !_rc {
-    replace y = y/1000 if y > 100000
-}
-
-capture confirm variable pchick
-if !_rc {
-    replace pchick = pchick/100000 if pchick > 10000
-}
-
-capture confirm variable pbeef
-if !_rc {
-    replace pbeef = pbeef/100000 if pbeef > 10000
-}
-
-capture confirm variable pcor
-if !_rc {
-    replace pcor = pcor/100000 if pcor > 10000
-}
-
-capture confirm variable pf
-if !_rc {
-    replace pf = pf/100000 if pf > 10000 & pf < .
-}
-
-capture confirm variable cpi
-if !_rc {
-    replace cpi = cpi/100000 if cpi > 10000
-}
-
-capture confirm variable pop
-if !_rc {
-    replace pop = pop/10000 if pop > 10000
-}
-
-capture confirm variable time
-if !_rc {
-    replace time = time/100000 if time > 10000
-}
-
-* ---------------------------------------------------------------------------
-* 3. Verifica variáveis necessárias e cria logs do gráfico
+* 2. Verifica variáveis necessárias e cria logs do gráfico
 * ---------------------------------------------------------------------------
 
 capture confirm variable pbeef

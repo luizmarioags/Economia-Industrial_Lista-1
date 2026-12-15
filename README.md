@@ -15,33 +15,31 @@ O fio condutor das três listas é a estimação empírica de demanda e seu uso 
 ## Estrutura geral do repositório
 
 ```text
-Economia Industrial_Lista 1/
-├── README.md                 # este guia geral
+Economia-Industrial_Lista-1/
+├── README.md                     # este guia geral
+├── .gitignore                    # ignora .venv/, __pycache__/ e temporários
 ├── Lista 1/
-│   ├── README.md             # guia específico da lista 1
-│   ├── data/                 # dados brutos e tratados
-│   ├── Stata/                # scripts Stata da lista 1
-│   ├── R/                    # scripts R da lista 1
-│   ├── Python/               # scripts Python da lista 1
-│   ├── Comparativo/          # comparação Stata/R/Python
-│   ├── docs/                 # notas técnicas, mapas de questões e relatórios
-│   └── output/               # tabelas, figuras e logs
+│   ├── README_Lista_1.md         # guia específico da lista 1
+│   ├── data/                     # dados brutos (raw/) e tratados (processed/)
+│   ├── Stata/                    # scripts Stata (00_master.do)
+│   ├── R/                        # scripts R (00_run_all.R)
+│   ├── Python/                   # scripts Python (src/run_all.py) e requirements.txt
+│   ├── Comparativo/              # comparação Stata/R/Python
+│   ├── docs/                     # notas técnicas, mapa de questões e relatórios
+│   └── output/                   # tabelas, figuras e logs
 ├── Lista 2/
-│   ├── README.md             # guia específico da lista 2
-│   ├── data/                 # dados brutos e tratados
-│   ├── stata/                # scripts Stata da lista 2
-│   ├── R/                    # scripts R da lista 2
-│   ├── Python/               # pacote Python da lista 2
-│   ├── docs/                 # enunciado e notas técnicas
-│   └── output/               # tabelas, figuras, logs e modelos
-└── Lista 3/
-    ├── README.md             # guia específico da lista 3
-    ├── data/                 # base de cereais
-    ├── stata/                # scripts Stata da lista 3
-    ├── R/                    # scripts R da lista 3
-    ├── python/               # scripts Python da lista 3
-    ├── run_all.sh            # execução agregada em ambiente Unix-like
-    └── outputs/              # saídas separadas por linguagem
+│   ├── README_Lista_2.md         # guia específico da lista 2 (modelo e restrições)
+│   ├── README.md                 # instruções de execução e autoria
+│   ├── data/                     # dados brutos e tratados
+│   ├── stata/                    # scripts Stata (run_all_aids_stata.do)
+│   ├── R/                        # scripts R (run_all_aids_R.R)
+│   ├── Python/                   # pacote Python (run_all_aids_py.py)
+│   ├── docs/                     # enunciado e notas técnicas
+│   └── output/                   # tabelas, figuras, logs e modelos
+├── Lista 3/                      # duas resoluções independentes da mesma lista
+│   ├── Primeira Forma/           # README_Lista_3.md, run_all.sh, python/, R/, stata/, outputs/
+│   └── Segunda Forma/            # README_Lista_3_Segunda_Forma.md, python/, R/, stata/, outputs/
+└── TeX Files/                    # relatórios em LaTeX das três listas
 ```
 
 ## Referencial teórico mínimo
@@ -162,15 +160,18 @@ python Python/run_all_aids_py.py
 
 ### 3. Lista 3
 
+A Lista 3 tem duas resoluções completas e independentes, cada uma com seu próprio README. Os comandos abaixo valem para as duas; basta trocar a pasta.
+
 ```bash
-cd "Lista 3"
+cd "Lista 3/Primeira Forma"    # ou: cd "Lista 3/Segunda Forma"
 ```
 
 Python:
 
 ```bash
+pip install -r python/requirements.txt
 python python/run_all_python.py
-python python/07_extra_visualizations.py
+python python/07_extra_visualizations.py                    # só na Primeira Forma
 ```
 
 R:
@@ -185,7 +186,7 @@ Stata:
 do stata/run_all_stata.do
 ```
 
-Ambiente Unix-like, quando desejado:
+Na Primeira Forma também há um agregador para ambientes Unix-like, que roda Python, R e Stata (quando instalados):
 
 ```bash
 bash run_all.sh
@@ -211,7 +212,7 @@ bash run_all.sh
 
 - **Stata:** recomendado para os testes de instrumentos fracos, especialmente Montiel Olea-Pflueger, quando implementado por `weakivtest`.
 - **R:** base R e pacotes instalados pelos próprios scripts quando necessário. Em algumas rotinas, os pacotes de tabelas/gráficos podem ser requeridos.
-- **Python:** `numpy`, `pandas`, `scipy`, `matplotlib`, `statsmodels` e dependências específicas listadas em `requirements.txt`.
+- **Python:** `numpy`, `pandas`, `scipy` e `matplotlib` (3.10 ou mais recente na Lista 3), listados no `requirements.txt` de cada lista. O ambiente virtual (`.venv/`) não é versionado: crie o seu com `python -m venv .venv` e instale as dependências com `pip install -r ...`.
 
 ## Observação sobre reprodutibilidade
 

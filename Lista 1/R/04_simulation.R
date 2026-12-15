@@ -6,6 +6,11 @@
 #   - Tabela final: pi, b_iv, b_ols, bias_iv, sd_iv, f_fs, cov_iv
 #   - Gráfico adicional: b_iv e b_ols por pi (convergência IV -> OLS)
 #   - Gráfico adicional: F médio do primeiro estágio por pi
+#   - Com um único instrumento, o estimador IV não tem média nem variância
+#     finitas; média e desvio-padrão das replicações são instáveis quando o
+#     instrumento é fraco. A tabela passa a trazer mediana e quartis (med_iv,
+#     p25_iv, p75_iv, iqr_iv, med_ols) e os gráficos usam essas medidas. As
+#     colunas antigas (b_iv, sd_iv, ...) foram mantidas para comparação.
 # -------------------------------------------------------------------
 
 source("R/00_setup.R")
@@ -52,12 +57,13 @@ simulate_one_strength <- function(pi_strength, reps = 250, n = 200, beta_true = 
     covered[r]       <- (b - 1.96 * se) <= beta_true && (b + 1.96 * se) >= beta_true
   }
 
+  q_iv <- unname(quantile(estimates_iv, c(0.25, 0.50, 0.75), type = 7))
+
   log_step(sprintf(
-    "  pi=%.2f: IV=%.4f | OLS=%.4f | viés=%.4f | sd=%.4f | F_fs=%.2f | cobertura=%.4f",
+    "  pi=%.2f: IV mediana=%.4f | IQR=%.4f | OLS mediana=%.4f | (média IV=%.4f, sd=%.4f) | F_fs=%.2f | cobertura=%.4f",
     pi_strength,
-    mean(estimates_iv), mean(estimates_ols),
-    mean(estimates_iv) - beta_true,
-    sd(estimates_iv),
+    q_iv[2], q_iv[3] - q_iv[1], median(estimates_ols),
+    mean(estimates_iv), sd(estimates_iv),
     mean(f_stats),
     mean(covered)
   ))
@@ -69,7 +75,14 @@ simulate_one_strength <- function(pi_strength, reps = 250, n = 200, beta_true = 
     bias_iv = mean(estimates_iv) - beta_true,
     sd_iv  = sd(estimates_iv),
     f_fs   = mean(f_stats),            # CORREÇÃO: F médio do 1º estágio
-    cov_iv = mean(covered)
+    cov_iv = mean(covered),
+    # Medidas robustas (o IV exatamente identificado não tem momentos finitos)
+    med_iv      = q_iv[2],
+    p25_iv      = q_iv[1],
+    p75_iv      = q_iv[3],
+    iqr_iv      = q_iv[3] - q_iv[1],
+    med_ols     = median(estimates_ols),
+    bias_med_iv = q_iv[2] - beta_true
   )
 }
 
@@ -83,35 +96,37 @@ log_step("Tabela salva: output/tables/r_question_14_simulation.csv")
 # -----------------------------------------------------------------------
 load_or_install("ggplot2")
 
-# Gráfico 1: dispersão do estimador IV quando o instrumento enfraquece.
-ggplot(sim, aes(x = pi, y = sd_iv)) +
+# Gráfico 1: dispersão robusta (intervalo interquartil) do estimador IV.
+ggplot(sim, aes(x = pi, y = iqr_iv)) +
   geom_line(color = "navy") +
   geom_point(color = "navy") +
   labs(
     title    = "Simulação: dispersão do IV quando o instrumento enfraquece",
     x        = "Força do instrumento (pi)",
-    y        = "Desvio-padrão do estimador IV"
+    y        = "Intervalo interquartil do estimador IV"
   ) +
   theme_minimal()
 ggsave(file.path(FIGS, "r_fig06_simulation_sd.png"), width = 8, height = 5, dpi = 300)
 log_step("Gráfico salvo: output/figures/r_fig06_simulation_sd.png")
 
-# CORREÇÃO: Gráfico 2 — b_iv e b_ols por pi (convergência IV -> OLS quando pi -> 0).
+# Gráfico 2 — medianas: IV se aproxima do OLS quando pi -> 0.
 sim_long <- data.frame(
   pi        = rep(sim$pi, 2),
-  estimador = rep(c("IV médio", "OLS médio"), each = nrow(sim)),
-  valor     = c(sim$b_iv, sim$b_ols)
+  estimador = rep(c("IV (mediana)", "OLS (mediana)"), each = nrow(sim)),
+  valor     = c(sim$med_iv, sim$med_ols)
 )
-ggplot(sim_long, aes(x = pi, y = valor, color = estimador, linetype = estimador)) +
-  geom_line() +
-  geom_point() +
+ggplot() +
+  geom_ribbon(data = sim, aes(x = pi, ymin = p25_iv, ymax = p75_iv),
+              fill = "navy", alpha = 0.15) +
+  geom_line(data = sim_long, aes(x = pi, y = valor, color = estimador, linetype = estimador)) +
+  geom_point(data = sim_long, aes(x = pi, y = valor, color = estimador)) +
   geom_hline(yintercept = -1, linetype = "dotted", color = "gray40") +
-  scale_color_manual(values = c("IV médio" = "navy", "OLS médio" = "firebrick")) +
+  scale_color_manual(values = c("IV (mediana)" = "navy", "OLS (mediana)" = "firebrick")) +
   labs(
-    title    = "IV converge para OLS quando instrumento enfraquece",
-    subtitle = "Linha pontilhada: valor verdadeiro (beta = -1)",
+    title    = "IV se aproxima do OLS quando o instrumento enfraquece",
+    subtitle = "Faixa: quartis 25%-75% do IV. Linha pontilhada: valor verdadeiro (beta = -1)",
     x        = "Força do instrumento (pi)",
-    y        = "Estimativa média de beta",
+    y        = "Estimativa de beta (mediana das replicações)",
     color    = NULL, linetype = NULL
   ) +
   theme_minimal()

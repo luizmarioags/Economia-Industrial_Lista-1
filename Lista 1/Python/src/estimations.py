@@ -9,7 +9,7 @@ CORREÇÕES APLICADAS:
   - Q9 : pval_p e p_F agora presentes na tabela comparativa
   - Q9 : F_eff calculado na mão via mop_f_eff() — sem dependência do Stata
   - Q9 : cv5/cv10/cv20 preenchidos com valores críticos TSLS do weakivtest/Stata
-  - Q11: grade AR adaptativa com IC aberto/vazio, p_max e limites observados na grade
+  - Q11: conjunto AR completo (união de intervalos), com p-valor limite do 1º estágio
 """
 import warnings
 import numpy as np
@@ -275,7 +275,8 @@ def run_estimations() -> None:
     # CORREÇÃO: IC aberto/vazio, beta0_minp como maior p-valor, p_max,
     #           limites reportados e limites observados na grade
     # ==================================================================
-    log_step("Questão 11: calculando intervalos Anderson-Rubin para Z1, Z2 e Z7 com grade adaptativa")
+    log_step("Questão 11: conjuntos Anderson-Rubin para Z1, Z2 e Z7 "
+             "(varredura em [-100, 100] + bisseção nas fronteiras)")
 
     ar_rows = []
     for model in ["Z1", "Z2", "Z7"]:
@@ -284,26 +285,14 @@ def run_estimations() -> None:
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            ar = ar_interval(
-                df,
-                inst_vars=inst,
-                beta_grid=np.arange(-5.0, 2.0001, 0.005),
-                expand_grid=True,
-                expand_by=2.0,
-                max_expand=20,
-                max_abs_beta=100.0,
-                min_tail_hits=3,
-            )
+            ar = ar_interval(df, inst_vars=inst, alpha=0.05,
+                             max_abs_beta=100.0, coarse_step=0.05, verbose=False)
         for w in caught:
             log_step(f"  [AVISO ar_interval {model}]: {w.message}")
 
-        log_step(f"    IC AR reportado = [{ar['ar_low']:.4f}, {ar['ar_high']:.4f}] | "
-                 f"IC na grade = [{ar['ar_low_grid']:.4f}, {ar['ar_high_grid']:.4f}] | "
-                 f"beta0 menos rejeitado={ar['beta0_minp']:.4f} | "
-                 f"p_max={ar['p_max']:.6f} | p_min={ar['p_min']:.6f} | "
-                 f"grade_final=[{ar['grid_min']:.4f}, {ar['grid_max']:.4f}] | "
-                 f"expansoes={ar['n_expand']} | vazio={ar['empty_interval']} | "
-                 f"aberto_esq={ar['open_left']} | aberto_dir={ar['open_right']}")
+        log_step(f"    Conjunto AR = {ar['ar_set']} | componentes={ar['n_components']} | "
+                 f"p_limite(|beta0|->inf)={ar['p_limit']:.6f} | "
+                 f"beta0 menos rejeitado={ar['beta0_minp']:.4f} | p_max={ar['p_max']:.6f}")
 
         ar_rows.append({"model": model, "k_inst": len(inst), **ar})
 

@@ -70,7 +70,7 @@ def plot_core(df, results_compare=None, elasticity_matrix=None, markup_df=None, 
     # 3. Preços por segmento.
     plt.figure(figsize=(7, 5))
     segs = list(df["segment"].dropna().unique())
-    plt.boxplot([df.loc[df["segment"] == s, "price"] for s in segs], labels=segs)
+    plt.boxplot([df.loc[df["segment"] == s, "price"] for s in segs], tick_labels=segs)
     plt.ylabel("Preço de transação")
     plt.title("Distribuição de preços por nest/segmento")
     savefig("03_price_by_segment")
@@ -122,7 +122,7 @@ def plot_core(df, results_compare=None, elasticity_matrix=None, markup_df=None, 
 
         # 20. Boxplot das elasticidades próprias para manter a leitura de dispersão/outliers.
         plt.figure(figsize=(7, 5))
-        plt.boxplot(own, vert=True)
+        plt.boxplot(own)
         plt.axhline(0, linewidth=1)
         plt.ylabel("Elasticidade própria")
         plt.title("Boxplot das elasticidades próprias")
@@ -156,7 +156,7 @@ def plot_core(df, results_compare=None, elasticity_matrix=None, markup_df=None, 
 
         # 21. Boxplot dos markups multiproduto.
         plt.figure(figsize=(7, 5))
-        plt.boxplot(markup_df["markup_multiproduct"], vert=True)
+        plt.boxplot(markup_df["markup_multiproduct"])
         plt.axhline(0, linewidth=1)
         plt.ylabel("Markup multiproduto")
         plt.title("Boxplot dos markups multiproduto")

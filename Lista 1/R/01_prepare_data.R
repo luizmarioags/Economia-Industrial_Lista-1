@@ -1,20 +1,21 @@
 # -------------------------------------------------------------------
-# Preparação da base: importa chicken, corrige escala e cria variáveis
+# Preparação da base: importa chicken e cria variáveis
 # -------------------------------------------------------------------
 
 source("R/00_setup.R")
 log_step("Preparação dos dados: iniciando")
 log_step("Objetivo: construir ln_q, ln_y, ln_pch, ln_pb, z, z_sq, z_cu, z_lag e z_lag_sq")
 
-# Lê o .dta como fonte principal, porque preserva os decimais da base correta.
-if (file.exists(file.path(RAW, "chicken.dta"))) {
-  log_step("Fonte usada: data/raw/chicken.dta")
-  raw <- haven::read_dta(file.path(RAW, "chicken.dta"))
-} else {
-  # Se o .dta não existir, lê o CSV separado por ponto e vírgula.
-  log_step("Fonte usada: data/raw/chicken.csv com separador ';'")
-  raw <- readr::read_delim(file.path(RAW, "chicken.csv"), delim = ";", show_col_types = FALSE)
+# Lê apenas o .dta. O chicken.csv da pasta raw perdeu os separadores decimais
+# (ex.: Y = 1045600 em vez de 10456,00) e o número de dígitos varia ao longo da
+# série, de modo que nenhuma divisão fixa recupera os valores corretos.
+dta_path <- file.path(RAW, "chicken.dta")
+if (!file.exists(dta_path)) {
+  stop("Arquivo não encontrado: ", dta_path,
+       ". O chicken.csv não serve como substituto: os decimais foram perdidos.")
 }
+log_step("Fonte usada: data/raw/chicken.dta")
+raw <- haven::read_dta(dta_path)
 
 log_step(paste0("Base importada: ", nrow(raw), " linhas e ", ncol(raw), " colunas"))
 log_vars("Colunas originais", names(raw))
@@ -36,20 +37,6 @@ if ("eatex" %in% names(raw) && !("meatex" %in% names(raw))) {
 # Converte colunas para numérico quando necessário.
 log_step("Convertendo colunas para numérico quando possível")
 raw[] <- lapply(raw, function(x) suppressWarnings(as.numeric(x)))
-
-# Corrige a escala do CSV quando os decimais aparecem removidos.
-# Essas condições não alteram o .dta correto.
-log_step("Aplicando regras de correção de escala apenas quando valores estão anormalmente altos")
-raw$year   <- ifelse(raw$year   > 9999,   raw$year/1000, raw$year)
-raw$q      <- ifelse(raw$q      > 1000,   raw$q/100000, raw$q)
-raw$y      <- ifelse(raw$y      > 100000, raw$y/1000, raw$y)
-raw$pchick <- ifelse(raw$pchick > 10000,  raw$pchick/100000, raw$pchick)
-raw$pbeef  <- ifelse(raw$pbeef  > 10000,  raw$pbeef/100000, raw$pbeef)
-raw$pcor   <- ifelse(raw$pcor   > 10000,  raw$pcor/100000, raw$pcor)
-raw$pf     <- ifelse(!is.na(raw$pf) & raw$pf > 10000, raw$pf/100000, raw$pf)
-raw$cpi    <- ifelse(raw$cpi    > 10000,  raw$cpi/100000, raw$cpi)
-raw$pop    <- ifelse(raw$pop    > 10000,  raw$pop/10000, raw$pop)
-raw$time   <- ifelse(raw$time   > 10000,  raw$time/100000, raw$time)
 
 # Ordena por ano para criar defasagens corretamente.
 raw <- raw[order(raw$year), ]

@@ -1,5 +1,5 @@
 /********************************************************************
- Questões preparatórias: importa dados, corrige escala e cria variáveis
+ Questões preparatórias: importa dados e cria variáveis
 ********************************************************************/
 
 
@@ -11,18 +11,18 @@ clear
 di as text _newline "[Stata] Preparação dos dados: iniciando"
 di as text "[Stata] Variáveis a calcular: ln_q, ln_y, ln_pch, ln_pb, z, z_sq, z_cu, z_lag, z_lag_sq"
 
-* Usa o arquivo .dta como fonte preferencial, porque preserva decimais.
+* Lê apenas o arquivo .dta. O chicken.csv da pasta raw perdeu os separadores
+* decimais (ex.: Y = 1045600 em vez de 10456,00) e o número de dígitos varia
+* ao longo da série, de modo que nenhuma divisão fixa recupera os valores
+* corretos. Por isso ele não é usado.
 cap confirm file "$RAW/chicken.dta"
-if !_rc {
-    di as text "[Stata] Fonte usada: data/raw/chicken.dta"
-    use "$RAW/chicken.dta", clear
+if _rc {
+    di as error "[Stata] Arquivo não encontrado: $RAW/chicken.dta"
+    di as error "[Stata] O chicken.csv não serve como substituto: os decimais foram perdidos."
+    exit 601
 }
-else {
-    * Se o .dta não existir, importa o CSV separado por ponto e vírgula.
-    di as text "[Stata] Fonte usada: data/raw/chicken.csv com separador ';'"
-    import delimited "$RAW/chicken.csv", delimiter(";") varnames(1) clear case(lower)
-    destring, replace ignore(" ")
-}
+di as text "[Stata] Fonte usada: data/raw/chicken.dta"
+use "$RAW/chicken.dta", clear
 
 di as text "[Stata] Base importada: " _N " linhas; colunas listadas abaixo"
 describe, short
@@ -47,20 +47,6 @@ if !_rc {
     rename eatex meatex
     di as text "[Stata] Nome harmonizado: eatex -> meatex"
 }
-
-* Corrige a escala do CSV quando os decimais aparecem removidos.
-* Essas regras não alteram o .dta correto, pois só atuam em valores muito grandes.
-di as text "[Stata] Aplicando regras de correção de escala apenas para valores anormalmente altos"
-replace year   = year/1000       if year   > 9999
-replace q      = q/100000        if q      > 1000
-replace y      = y/1000          if y      > 100000
-replace pchick = pchick/100000   if pchick > 10000
-replace pbeef  = pbeef/100000    if pbeef  > 10000
-replace pcor   = pcor/100000     if pcor   > 10000
-replace pf     = pf/100000       if pf     > 10000 & pf < .
-replace cpi    = cpi/100000      if cpi    > 10000
-replace pop    = pop/10000       if pop    > 10000
-replace time   = time/100000     if time   > 10000
 
 * Ordena a série anual e declara estrutura temporal para criar defasagens.
 sort year

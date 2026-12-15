@@ -5,7 +5,7 @@
 source("R/00_setup.R")
 log_step("INÍCIO DA REPLICAÇÃO EM R")
 
-log_step("Rodando R/01_prepare_data.R: importação, correção de escala e criação de variáveis")
+log_step("Rodando R/01_prepare_data.R: importação e criação de variáveis")
 source("R/01_prepare_data.R")
 
 log_step("Rodando R/02_estimations.R: MQO, 2SLS, primeiro estágio, GMM, Hansen J e AR")

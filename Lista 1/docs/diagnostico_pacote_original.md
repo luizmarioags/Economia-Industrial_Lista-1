@@ -4,13 +4,7 @@ Este documento registra as principais mudanças feitas na documentação e na or
 
 ## 1. Caminhos de saída corrigidos
 
-A configuração do projeto foi ajustada para salvar os resultados em uma raiz fixa:
-
-```text
-C:/Users/B03531855158/Documents/Replication/Códigos
-```
-
-Com isso, as saídas ficam organizadas em:
+A configuração do projeto usa como raiz o diretório de trabalho atual (a pasta `Lista 1/`), sem caminhos absolutos de uma máquina específica. As saídas ficam organizadas em:
 
 ```text
 output/tables/   # tabelas, CSVs e LaTeX
