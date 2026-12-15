@@ -1,4 +1,4 @@
 endogenous_variable,robust_Wald_F_manual
-price_simple,1.0705236
-price_nested,3.0907617
-ln(s_j|g),6.2029123
+price_simple,1.01686321782455
+price_nested,3.325842270537214
+ln(s_j|g),7.431738271957511

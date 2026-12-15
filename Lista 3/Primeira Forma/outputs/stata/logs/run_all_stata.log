@@ -1,8 +1,8 @@
 ------------------------------------------------------------------------------------------------------------------------
       name:  <unnamed>
-       log:  C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/logs/run_all_stata.log
+       log:  E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/logs/run_all_stata.log
   log type:  text
- opened on:   4 Jun 2026, 12:55:03
+ opened on:  15 Dec 2026, 15:02:03
 
 . 
 . display "#########################################################################"
@@ -282,6 +282,13 @@ sugar: all characters numeric; replaced as double
 (0 observations deleted)
 
 . 
+. * Precisão dupla em todas as variáveis criadas. Com o tipo padrão (float), as somas
+. * own_x e rival_x perdiam precisão: a colinearidade exata rival_x = total_x - x - own_x
+. * deixava de ser exata, o Stata não omitia os instrumentos redundantes e o F do
+. * primeiro estágio variava com o arredondamento (1,10 numa forma, 1,90 na outra).
+. set type double
+
+. 
 . gen share = share_pct/100
 
 . gen outside_share = $S0
@@ -340,10 +347,10 @@ sugar: all characters numeric; replaced as double
 . order idProduct firm product segment price share delta cals fat sugar
 
 . save "$OUTDATA/prepared_data_stata.dta", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/data/prepared_data_stata.dta saved
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/data/prepared_data_stata.dta saved
 
 . export delimited using "$OUTDATA/prepared_data_stata.csv", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/data/prepared_data_stata.csv saved
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/data/prepared_data_stata.csv saved
 
 . 
 end of do-file
@@ -395,7 +402,7 @@ Linear regression                               Number of obs     =         50
         cals |   .0005054    .002516     0.20   0.842    -.0045621    .0055728
          fat |  -.0051122   .0501073    -0.10   0.919    -.1060335     .095809
        sugar |  -.0294874   .0164815    -1.79   0.080    -.0626827     .003708
-       _cons |  -2.020835   .8216115    -2.46   0.018    -3.675645   -.3660241
+       _cons |  -2.020834   .8216115    -2.46   0.018    -3.675645   -.3660238
 ------------------------------------------------------------------------------
 
 . eststo OLS
@@ -414,11 +421,11 @@ Instrumental-variables 2SLS regression            Number of obs   =         50
              |               Robust
        delta | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       price |   1.303009   .8962874     1.45   0.146    -.4536816      3.0597
+       price |   1.303009   .8962875     1.45   0.146    -.4536818    3.059701
         cals |   .0085515   .0063323     1.35   0.177    -.0038596    .0209626
-         fat |   -.074725   .1295188    -0.58   0.564    -.3285773    .1791272
+         fat |  -.0747251   .1295188    -0.58   0.564    -.3285773    .1791272
        sugar |  -.0499345   .0308286    -1.62   0.105    -.1103574    .0104884
-       _cons |  -7.429019    3.16928    -2.34   0.019    -13.64069   -1.217345
+       _cons |   -7.42902    3.16928    -2.34   0.019     -13.6407   -1.217344
 ------------------------------------------------------------------------------
 Endogenous: price
 Exogenous:  cals fat sugar own_cals own_fat own_sugar
@@ -437,11 +444,11 @@ Instrumental-variables 2SLS regression            Number of obs   =         50
              |               Robust
        delta | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       price |   1.303007   .8962854     1.45   0.146    -.4536797    3.059694
+       price |   1.303009   .8962875     1.45   0.146    -.4536818    3.059701
         cals |   .0085515   .0063323     1.35   0.177    -.0038596    .0209626
-         fat |   -.074725   .1295187    -0.58   0.564     -.328577     .179127
-       sugar |  -.0499344   .0308285    -1.62   0.105    -.1103573    .0104884
-       _cons |  -7.429012   3.169273    -2.34   0.019    -13.64067   -1.217351
+         fat |  -.0747251   .1295188    -0.58   0.564    -.3285773    .1791272
+       sugar |  -.0499345   .0308286    -1.62   0.105    -.1103574    .0104884
+       _cons |   -7.42902    3.16928    -2.34   0.019     -13.6407   -1.217344
 ------------------------------------------------------------------------------
 Endogenous: price
 Exogenous:  cals fat sugar rival_cals rival_fat rival_sugar
@@ -463,11 +470,11 @@ Instrumental-variables 2SLS regression            Number of obs   =         50
              |               Robust
        delta | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       price |   1.303009   .8962874     1.45   0.146    -.4536816      3.0597
+       price |   1.303009   .8962875     1.45   0.146    -.4536818    3.059701
         cals |   .0085515   .0063323     1.35   0.177    -.0038596    .0209626
-         fat |   -.074725   .1295188    -0.58   0.564    -.3285773    .1791272
+         fat |  -.0747251   .1295188    -0.58   0.564    -.3285773    .1791272
        sugar |  -.0499345   .0308286    -1.62   0.105    -.1103574    .0104884
-       _cons |  -7.429019    3.16928    -2.34   0.019    -13.64069   -1.217345
+       _cons |   -7.42902    3.16928    -2.34   0.019     -13.6407   -1.217344
 ------------------------------------------------------------------------------
 Endogenous: price
 Exogenous:  cals fat sugar own_cals own_fat own_sugar
@@ -481,7 +488,7 @@ Exogenous:  cals fat sugar own_cals own_fat own_sugar
 >     instruments($XVARS $ZOWN) onestep winitial(unadjusted) vce(robust)
 
 Step 1:
-Iteration 0:  GMM criterion Q(b) = 8.5960435  
+Iteration 0:  GMM criterion Q(b) = 8.5960434  
 Iteration 1:  GMM criterion Q(b) = .00411205  
 Iteration 2:  GMM criterion Q(b) = .00411205  
 
@@ -495,11 +502,11 @@ Initial weight matrix: Unadjusted                 Number of obs   =         50
              |               Robust
              | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-         /b0 |  -7.429019    3.16928    -2.34   0.019    -13.64069   -1.217345
+         /b0 |   -7.42902    3.16928    -2.34   0.019     -13.6407   -1.217344
       /bcals |   .0085515   .0063323     1.35   0.177    -.0038596    .0209626
-       /bfat |   -.074725   .1295188    -0.58   0.564    -.3285773    .1791272
+       /bfat |  -.0747251   .1295188    -0.58   0.564    -.3285773    .1791272
      /bsugar |  -.0499345   .0308286    -1.62   0.105    -.1103574    .0104884
-         /bp |   1.303009   .8962874     1.45   0.146    -.4536816      3.0597
+         /bp |   1.303009   .8962875     1.45   0.146    -.4536818    3.059701
 ------------------------------------------------------------------------------
 Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar _cons
 
@@ -512,14 +519,14 @@ Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar _cons
 >     instruments($XVARS $ZOWN) twostep winitial(unadjusted) vce(robust)
 
 Step 1:
-Iteration 0:  GMM criterion Q(b) = 8.5960435  
+Iteration 0:  GMM criterion Q(b) = 8.5960434  
 Iteration 1:  GMM criterion Q(b) = .00411205  
 Iteration 2:  GMM criterion Q(b) = .00411205  
 
 Step 2:
 Iteration 0:  GMM criterion Q(b) = .00711703  
 Iteration 1:  GMM criterion Q(b) = .00646754  
-Iteration 2:  GMM criterion Q(b) = .00646754  (backed up)
+Iteration 2:  GMM criterion Q(b) = .00646754  
 
 GMM estimation 
 
@@ -532,11 +539,11 @@ GMM weight matrix:     Robust
              |               Robust
              | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-         /b0 |  -7.009838   2.843382    -2.47   0.014    -12.58277   -1.436911
+         /b0 |  -7.009839   2.843383    -2.47   0.014    -12.58277   -1.436911
       /bcals |   .0080062   .0057015     1.40   0.160    -.0031686     .019181
        /bfat |  -.0639476   .1146987    -0.56   0.577    -.2887529    .1608577
      /bsugar |  -.0486234   .0288706    -1.68   0.092    -.1052086    .0079619
-         /bp |   1.176421   .8040154     1.46   0.143    -.3994198    2.752263
+         /bp |   1.176422   .8040155     1.46   0.143    -.3994199    2.752263
 ------------------------------------------------------------------------------
 Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar _cons
 
@@ -547,9 +554,9 @@ Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar _cons
 >     instruments($XVARS $ZRIVAL) onestep winitial(unadjusted) vce(robust)
 
 Step 1:
-Iteration 0:  GMM criterion Q(b) = 8.5960435  
-Iteration 1:  GMM criterion Q(b) = .00411208  
-Iteration 2:  GMM criterion Q(b) = .00411208  
+Iteration 0:  GMM criterion Q(b) = 8.5960434  
+Iteration 1:  GMM criterion Q(b) = .00411205  
+Iteration 2:  GMM criterion Q(b) = .00411205  
 
 GMM estimation 
 
@@ -561,11 +568,11 @@ Initial weight matrix: Unadjusted                 Number of obs   =         50
              |               Robust
              | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-         /b0 |  -7.429012   3.169273    -2.34   0.019    -13.64067   -1.217351
+         /b0 |   -7.42902    3.16928    -2.34   0.019     -13.6407   -1.217344
       /bcals |   .0085515   .0063323     1.35   0.177    -.0038596    .0209626
-       /bfat |   -.074725   .1295187    -0.58   0.564     -.328577     .179127
-     /bsugar |  -.0499344   .0308285    -1.62   0.105    -.1103573    .0104884
-         /bp |   1.303007   .8962854     1.45   0.146    -.4536797    3.059694
+       /bfat |  -.0747251   .1295188    -0.58   0.564    -.3285773    .1791272
+     /bsugar |  -.0499345   .0308286    -1.62   0.105    -.1103574    .0104884
+         /bp |   1.303009   .8962875     1.45   0.146    -.4536817    3.059701
 ------------------------------------------------------------------------------
 Instruments for equation 1: cals fat sugar rival_cals rival_fat rival_sugar _cons
 
@@ -576,14 +583,14 @@ Instruments for equation 1: cals fat sugar rival_cals rival_fat rival_sugar _con
 >     instruments($XVARS $ZRIVAL) twostep winitial(unadjusted) vce(robust)
 
 Step 1:
-Iteration 0:  GMM criterion Q(b) = 8.5960435  
-Iteration 1:  GMM criterion Q(b) = .00411208  
-Iteration 2:  GMM criterion Q(b) = .00411208  
+Iteration 0:  GMM criterion Q(b) = 8.5960434  
+Iteration 1:  GMM criterion Q(b) = .00411205  
+Iteration 2:  GMM criterion Q(b) = .00411205  
 
 Step 2:
-Iteration 0:  GMM criterion Q(b) = .00711708  
-Iteration 1:  GMM criterion Q(b) = .00646759  
-Iteration 2:  GMM criterion Q(b) = .00646759  
+Iteration 0:  GMM criterion Q(b) = .00711703  
+Iteration 1:  GMM criterion Q(b) = .00646754  
+Iteration 2:  GMM criterion Q(b) = .00646754  
 
 GMM estimation 
 
@@ -596,11 +603,11 @@ GMM weight matrix:     Robust
              |               Robust
              | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-         /b0 |  -7.009832   2.843377    -2.47   0.014    -12.58275   -1.436916
+         /b0 |  -7.009839   2.843383    -2.47   0.014    -12.58277   -1.436911
       /bcals |   .0080062   .0057015     1.40   0.160    -.0031686     .019181
-       /bfat |  -.0639476   .1146986    -0.56   0.577    -.2887526    .1608575
-     /bsugar |  -.0486234   .0288705    -1.68   0.092    -.1052085    .0079618
-         /bp |    1.17642   .8040138     1.46   0.143    -.3994185    2.752258
+       /bfat |  -.0639476   .1146987    -0.56   0.577    -.2887529    .1608577
+     /bsugar |  -.0486234   .0288706    -1.68   0.092    -.1052086    .0079619
+         /bp |   1.176422   .8040155     1.46   0.143    -.3994199    2.752263
 ------------------------------------------------------------------------------
 Instruments for equation 1: cals fat sugar rival_cals rival_fat rival_sugar _cons
 
@@ -612,7 +619,7 @@ Instruments for equation 1: cals fat sugar rival_cals rival_fat rival_sugar _con
 note: instruments rival_cals rival_fat rival_sugar omitted because of collinearity.
 
 Step 1:
-Iteration 0:  GMM criterion Q(b) = 8.5960435  
+Iteration 0:  GMM criterion Q(b) = 8.5960434  
 Iteration 1:  GMM criterion Q(b) = .00411205  
 Iteration 2:  GMM criterion Q(b) = .00411205  
 
@@ -626,11 +633,11 @@ Initial weight matrix: Unadjusted                 Number of obs   =         50
              |               Robust
              | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-         /b0 |  -7.429019    3.16928    -2.34   0.019    -13.64069   -1.217345
+         /b0 |   -7.42902    3.16928    -2.34   0.019     -13.6407   -1.217344
       /bcals |   .0085515   .0063323     1.35   0.177    -.0038596    .0209626
-       /bfat |   -.074725   .1295188    -0.58   0.564    -.3285773    .1791272
+       /bfat |  -.0747251   .1295188    -0.58   0.564    -.3285773    .1791272
      /bsugar |  -.0499345   .0308286    -1.62   0.105    -.1103574    .0104884
-         /bp |   1.303009   .8962874     1.45   0.146    -.4536816      3.0597
+         /bp |   1.303009   .8962875     1.45   0.146    -.4536818    3.059701
 ------------------------------------------------------------------------------
 Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar o.rival_cals o.rival_fat o.rival_sugar _cons
 
@@ -642,14 +649,14 @@ Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar o.rival_ca
 note: instruments rival_cals rival_fat rival_sugar omitted because of collinearity.
 
 Step 1:
-Iteration 0:  GMM criterion Q(b) = 8.5960435  
+Iteration 0:  GMM criterion Q(b) = 8.5960434  
 Iteration 1:  GMM criterion Q(b) = .00411205  
 Iteration 2:  GMM criterion Q(b) = .00411205  
 
 Step 2:
 Iteration 0:  GMM criterion Q(b) = .00711703  
 Iteration 1:  GMM criterion Q(b) = .00646754  
-Iteration 2:  GMM criterion Q(b) = .00646754  (backed up)
+Iteration 2:  GMM criterion Q(b) = .00646754  
 
 GMM estimation 
 
@@ -662,11 +669,11 @@ GMM weight matrix:     Robust
              |               Robust
              | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-         /b0 |  -7.009838   2.843382    -2.47   0.014    -12.58277   -1.436911
+         /b0 |  -7.009839   2.843383    -2.47   0.014    -12.58277   -1.436911
       /bcals |   .0080062   .0057015     1.40   0.160    -.0031686     .019181
        /bfat |  -.0639476   .1146987    -0.56   0.577    -.2887529    .1608577
      /bsugar |  -.0486234   .0288706    -1.68   0.092    -.1052086    .0079619
-         /bp |   1.176421   .8040154     1.46   0.143    -.3994198    2.752263
+         /bp |   1.176422   .8040155     1.46   0.143    -.3994199    2.752263
 ------------------------------------------------------------------------------
 Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar o.rival_cals o.rival_fat o.rival_sugar _cons
 
@@ -678,7 +685,8 @@ Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar o.rival_ca
 . gen xi_gmm_both = delta - _b[/b0] - _b[/bcals]*cals - _b[/bfat]*fat - _b[/bsugar]*sugar - _b[/bp]*price
 
 . save "$OUTDATA/stata_after_simple_gmm.dta", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/data/stata_after_simple_gmm.dta saved
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/data/stata_after_simple_gmm.dta
+    saved
 
 . 
 . * Exportação padronizada transferida para 08_standard_tables.do.
@@ -736,12 +744,12 @@ Instrumental-variables 2SLS regression            Number of obs   =         50
                       |               Robust
                 delta | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 ----------------------+----------------------------------------------------------------
-                price |  -.3414074   .2142227    -1.59   0.111    -.7612761    .0784614
-log_share_within_nest |   .4126007   .1245171     3.31   0.001     .1685517    .6566497
+                price |  -.3414074   .2142227    -1.59   0.111    -.7612762    .0784613
+log_share_within_nest |   .4126007   .1245171     3.31   0.001     .1685517    .6566496
                  cals |   .0020777   .0020141     1.03   0.302    -.0018698    .0060252
                   fat |  -.0087123   .0304529    -0.29   0.775    -.0683988    .0509742
                 sugar |  -.0291902   .0109055    -2.68   0.007    -.0505645   -.0078158
-                _cons |  -.6720501   1.008852    -0.67   0.505    -2.649364    1.305264
+                _cons |    -.67205   1.008852    -0.67   0.505    -2.649364    1.305264
 ---------------------------------------------------------------------------------------
 Endogenous: price log_share_within_nest
 Exogenous:  cals fat sugar own_cals own_fat own_sugar n_same_nest_other nest_own_cals
@@ -756,9 +764,9 @@ note: instruments rival_cals rival_fat rival_sugar n_rival_nest nest_own_fat nes
   nest_rival_fat nest_rival_sugar omitted because of collinearity.
 
 Step 1:
-Iteration 0:  GMM criterion Q(b) = 8.6412565  
-Iteration 1:  GMM criterion Q(b) =  .0567248  
-Iteration 2:  GMM criterion Q(b) =  .0567248  
+Iteration 0:  GMM criterion Q(b) = 8.6412564  
+Iteration 1:  GMM criterion Q(b) = .05672481  
+Iteration 2:  GMM criterion Q(b) = .05672481  
 
 GMM estimation 
 
@@ -770,12 +778,12 @@ Initial weight matrix: Unadjusted                 Number of obs   =         50
              |               Robust
              | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-         /b0 |  -.6720501   1.008852    -0.67   0.505    -2.649364    1.305264
+         /b0 |    -.67205   1.008852    -0.67   0.505    -2.649364    1.305264
       /bcals |   .0020777   .0020141     1.03   0.302    -.0018698    .0060252
        /bfat |  -.0087123   .0304529    -0.29   0.775    -.0683988    .0509742
      /bsugar |  -.0291902   .0109055    -2.68   0.007    -.0505645   -.0078158
-         /bp |  -.3414074   .2142227    -1.59   0.111    -.7612761    .0784614
-      /sigma |   .4126007   .1245171     3.31   0.001     .1685517    .6566497
+         /bp |  -.3414074   .2142227    -1.59   0.111    -.7612762    .0784613
+      /sigma |   .4126007   .1245171     3.31   0.001     .1685517    .6566496
 ------------------------------------------------------------------------------
 Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar o.rival_cals o.rival_fat o.rival_sugar
     n_same_nest_other o.n_rival_nest nest_own_cals o.nest_own_fat o.nest_own_sugar o.nest_rival_cals
@@ -790,14 +798,14 @@ note: instruments rival_cals rival_fat rival_sugar n_rival_nest nest_own_fat nes
   nest_rival_fat nest_rival_sugar omitted because of collinearity.
 
 Step 1:
-Iteration 0:  GMM criterion Q(b) = 8.6412565  
-Iteration 1:  GMM criterion Q(b) =  .0567248  
-Iteration 2:  GMM criterion Q(b) =  .0567248  
+Iteration 0:  GMM criterion Q(b) = 8.6412564  
+Iteration 1:  GMM criterion Q(b) = .05672481  
+Iteration 2:  GMM criterion Q(b) = .05672481  
 
 Step 2:
-Iteration 0:  GMM criterion Q(b) = .27892906  
-Iteration 1:  GMM criterion Q(b) = .23395343  
-Iteration 2:  GMM criterion Q(b) = .23395343  
+Iteration 0:  GMM criterion Q(b) = .27892903  
+Iteration 1:  GMM criterion Q(b) =  .2339534  
+Iteration 2:  GMM criterion Q(b) =  .2339534  (backed up)
 
 GMM estimation 
 
@@ -810,12 +818,12 @@ GMM weight matrix:     Robust
              |               Robust
              | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-         /b0 |  -.1897566   1.093201    -0.17   0.862    -2.332391    1.952877
+         /b0 |  -.1897565   1.093201    -0.17   0.862    -2.332391    1.952878
       /bcals |   .0000798   .0019502     0.04   0.967    -.0037425    .0039022
-       /bfat |   .0051052    .025767     0.20   0.843    -.0453973    .0556077
+       /bfat |   .0051052    .025767     0.20   0.843    -.0453972    .0556077
      /bsugar |  -.0170369   .0097327    -1.75   0.080    -.0361125    .0020388
-         /bp |  -.4847716   .2216023    -2.19   0.029    -.9191041   -.0504392
-      /sigma |   .3733098   .1342337     2.78   0.005     .1102166     .636403
+         /bp |  -.4847717   .2216023    -2.19   0.029    -.9191042   -.0504392
+      /sigma |   .3733097   .1342337     2.78   0.005     .1102166    .6364029
 ------------------------------------------------------------------------------
 Instruments for equation 1: cals fat sugar own_cals own_fat own_sugar o.rival_cals o.rival_fat o.rival_sugar
     n_same_nest_other o.n_rival_nest nest_own_cals o.nest_own_fat o.nest_own_sugar o.nest_rival_cals
@@ -836,7 +844,8 @@ Sigma nested =    0.3733 ; intervalo teórico: 0 <= sigma < 1
 > _share_within_nest
 
 . save "$OUTDATA/stata_after_nested_gmm.dta", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/data/stata_after_nested_gmm.dta saved
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/data/stata_after_nested_gmm.dta
+    saved
 
 . 
 . * Exportação padronizada transferida para 08_standard_tables.do.
@@ -932,8 +941,8 @@ Alpha do logit simples usado nas elasticidades/markups =  -1.17642
 
 . 
 . save "$OUTDATA/stata_elasticities_markups_work.dta", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/data/stata_elasticities_markups_work.dta
-    saved
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/data/stata_elasticities_markups_work.dta saved
 
 . 
 end of do-file
@@ -967,11 +976,86 @@ end of do-file
 . global ZNESTALL "$ZOWN $ZRIVAL $ZNEST"
 
 . 
+. * Diagnóstico só com os instrumentos linearmente independentes: own e rival são
+. * colineares num único mercado (ver stata/indep_instr.do).
+. do "$ROOT/stata/indep_instr.do"
+
+. /****************************************************************************************
+> indep_instr: seleciona, na ordem dada, os instrumentos excluídos linearmente
+> independentes da constante, dos controles e dos instrumentos anteriores.
+> 
+> Uso:  indep_instr <instrumentos>, controls(<controles>)
+>       -> r(varlist) com os instrumentos efetivos
+> 
+> Por que existe: num único mercado, rival_x = total_x - x - own_x, e total_x é
+> constante. Os blocos own e rival são, portanto, colineares com a constante e as
+> características: ZBOTH tem 3 colunas efetivas de 6 e ZNESTALL, 5 de 14. O Stata
+> nem sempre omite essas colunas automaticamente (os valores com casas decimais
+> geram resíduos de arredondamento da ordem de 1e-16), e o teste conjunto de todas
+> as colunas produz um F sem sentido. O critério abaixo é o mesmo usado nas
+> versões R e Python do pacote.
+> ****************************************************************************************/
+. 
+. capture mata: mata drop _indep_instr()
+
+. mata:
+------------------------------------------------- mata (type end to exit) ----------------------------------------------
+: void _indep_instr(string scalar ctrl, string scalar inst)
+> {
+>     real matrix B, Z
+>     real colvector z, r
+>     string rowvector nomes
+>     string scalar manter
+>     real scalar j
+> 
+>     B = (J(st_nobs(), 1, 1), st_data(., tokens(ctrl)))
+>     nomes = tokens(inst)
+>     Z = st_data(., nomes)
+>     manter = ""
+>     for (j = 1; j <= cols(Z); j++) {
+>         z = Z[., j]
+>         r = z - B * qrsolve(B, z)
+>         if (norm(r) > 1e-8 * max((norm(z), 1))) {
+>             manter = manter + " " + nomes[j]
+>             B = (B, z)
+>         }
+>     }
+>     st_local("instr_efetivos", strtrim(manter))
+> }
+
+: end
+------------------------------------------------------------------------------------------------------------------------
+
+. 
+. capture program drop indep_instr
+
+. program define indep_instr, rclass
+  1.     syntax varlist(numeric), CONTrols(varlist numeric)
+  2.     local instr_efetivos ""
+  3.     mata: _indep_instr("`controls'", "`varlist'")
+  4.     local n_lista : word count `varlist'
+  5.     local n_efet  : word count `instr_efetivos'
+  6.     di as text "[indep_instr] instrumentos efetivos: `n_efet' de `n_lista' (`instr_efetivos')"
+  7.     return local varlist "`instr_efetivos'"
+  8.     return scalar k = `n_efet'
+  9. end
+
+. 
+end of do-file
+
+. indep_instr $ZBOTH, controls($XVARS)
+[indep_instr] instrumentos efetivos: 3 de 6 (own_cals own_fat own_sugar)
+
+. global ZBOTH_EFF "`r(varlist)'"
+
+. indep_instr $ZNESTALL, controls($XVARS)
+[indep_instr] instrumentos efetivos: 5 de 14 (own_cals own_fat own_sugar n_same_nest_other nest_own_cals)
+
+. global ZNESTALL_EFF "`r(varlist)'"
+
+. 
 . * Primeiro estágio do preço.
-. reg price $XVARS $ZBOTH, vce(robust)
-note: fat omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
+. reg price $XVARS $ZBOTH_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(6, 43)          =       2.06
@@ -984,39 +1068,28 @@ Linear regression                               Number of obs     =         50
        price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
         cals |  -.0047293   .0022813    -2.07   0.044    -.0093299   -.0001286
-         fat |          0  (omitted)
-       sugar |   .0231264   .0240092     0.96   0.341    -.0252927    .0715456
-    own_cals |  -.0010493   .0015325    -0.68   0.497    -.0041398    .0020413
-     own_fat |  -.0368122   .0479435    -0.77   0.447    -.1334995    .0598751
-   own_sugar |   .0191069   .0237163     0.81   0.425    -.0287216    .0669355
-  rival_cals |          0  (omitted)
-   rival_fat |  -.0025582   .0710037    -0.04   0.971    -.1457508    .1406344
- rival_sugar |          0  (omitted)
-       _cons |   3.634262     5.5582     0.65   0.517    -7.574917    14.84344
+         fat |   .0025583   .0710037     0.04   0.971    -.1406343     .145751
+       sugar |   .0231264   .0240092     0.96   0.341    -.0252928    .0715456
+    own_cals |  -.0010492   .0015325    -0.68   0.497    -.0041398    .0020413
+     own_fat |  -.0342539   .0427652    -0.80   0.428    -.1204982    .0519904
+   own_sugar |   .0191069   .0237163     0.81   0.425    -.0287217    .0669355
+       _cons |   3.428582   .4899068     7.00   0.000      2.44059    4.416573
 ------------------------------------------------------------------------------
 
 . eststo FS_price_simple
 
-. test $ZBOTH
+. test $ZBOTH_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
 
-       F(  4,    43) =    1.07
-            Prob > F =    0.3828
+       F(  3,    43) =    1.02
+            Prob > F =    0.3946
 
 . 
 . * IV + weakivtest MO-P para uma endógena.
-. ivregress 2sls delta $XVARS (price = $ZBOTH), vce(robust)
-note: rival_cals omitted because of collinearity.
-note: rival_fat omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
+. ivregress 2sls delta $XVARS (price = $ZBOTH_EFF), vce(robust)
 
 Instrumental-variables 2SLS regression            Number of obs   =         50
                                                   Wald chi2(4)    =       3.27
@@ -1028,11 +1101,11 @@ Instrumental-variables 2SLS regression            Number of obs   =         50
              |               Robust
        delta | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       price |   1.303009   .8962874     1.45   0.146    -.4536816      3.0597
+       price |   1.303009   .8962875     1.45   0.146    -.4536818    3.059701
         cals |   .0085515   .0063323     1.35   0.177    -.0038596    .0209626
-         fat |   -.074725   .1295188    -0.58   0.564    -.3285773    .1791272
+         fat |  -.0747251   .1295188    -0.58   0.564    -.3285773    .1791272
        sugar |  -.0499345   .0308286    -1.62   0.105    -.1103574    .0104884
-       _cons |  -7.429019    3.16928    -2.34   0.019    -13.64069   -1.217345
+       _cons |   -7.42902    3.16928    -2.34   0.019     -13.6407   -1.217344
 ------------------------------------------------------------------------------
 Endogenous: price
 Exogenous:  cals fat sugar own_cals own_fat own_sugar
@@ -1058,16 +1131,7 @@ tau=30%                    6.430     6.012
 
 . 
 . * Nested: diagnósticos separados.
-. reg price $XVARS $ZNESTALL, vce(robust)
-note: fat omitted because of collinearity.
-note: sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
-note: n_same_nest_other omitted because of collinearity.
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_cals omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
+. reg price $XVARS $ZNESTALL_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(8, 41)          =       4.43
@@ -1079,65 +1143,31 @@ Linear regression                               Number of obs     =         50
                   |               Robust
             price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 ------------------+----------------------------------------------------------------
-             cals |  -.0031607   .0028255    -1.12   0.270    -.0088669    .0025454
-              fat |          0  (omitted)
-            sugar |          0  (omitted)
+             cals |  -.0073087   .0027386    -2.67   0.011    -.0128395   -.0017779
+              fat |  -.0303244   .0668084    -0.45   0.652    -.1652468    .1045979
+            sugar |   .0208136   .0240087     0.87   0.391     -.027673    .0693002
          own_cals |   -.001138   .0015569    -0.73   0.469    -.0042822    .0020061
-          own_fat |  -.0149283   .0420618    -0.35   0.724    -.0998739    .0700172
-        own_sugar |   .0224969   .0241964     0.93   0.358    -.0263687    .0713625
-       rival_cals |          0  (omitted)
-        rival_fat |   .0303246   .0668084     0.45   0.652    -.1045978    .1652469
-      rival_sugar |          0  (omitted)
-n_same_nest_other |          0  (omitted)
-     n_rival_nest |          0  (omitted)
-    nest_own_cals |          0  (omitted)
-     nest_own_fat |          0  (omitted)
-   nest_own_sugar |  -.0208136   .0240087    -0.87   0.391    -.0693002     .027673
-  nest_rival_cals |   .0010262   .0003283     3.13   0.003     .0003632    .0016893
-   nest_rival_fat |          0  (omitted)
- nest_rival_sugar |  -.0554197   .0260259    -2.13   0.039    -.1079801   -.0028592
-            _cons |   17.95374   10.68981     1.68   0.101    -3.634775    39.54225
+          own_fat |  -.0452529   .0436631    -1.04   0.306    -.1334323    .0429266
+        own_sugar |   .0224969   .0241964     0.93   0.358    -.0263688    .0713625
+n_same_nest_other |   .8450417     .26258     3.22   0.003     .3147506    1.375333
+    nest_own_cals |  -.0041479   .0012925    -3.21   0.003    -.0067582   -.0015376
+            _cons |   .0220839   1.191567     0.02   0.985    -2.384334    2.428502
 -----------------------------------------------------------------------------------
 
 . eststo FS_price_nested
 
-. test $ZNESTALL
+. test $ZNESTALL_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
- ( 7)  o.n_same_nest_other = 0
- ( 8)  o.n_rival_nest = 0
- ( 9)  o.nest_own_cals = 0
- (10)  o.nest_own_fat = 0
- (11)  nest_own_sugar = 0
- (12)  nest_rival_cals = 0
- (13)  o.nest_rival_fat = 0
- (14)  nest_rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
-       Constraint 7 dropped
-       Constraint 8 dropped
-       Constraint 9 dropped
-       Constraint 10 dropped
-       Constraint 13 dropped
+ ( 4)  n_same_nest_other = 0
+ ( 5)  nest_own_cals = 0
 
-       F(  7,    41) =    3.09
-            Prob > F =    0.0104
+       F(  5,    41) =    3.33
+            Prob > F =    0.0130
 
-. reg log_share_within_nest $XVARS $ZNESTALL, vce(robust)
-note: fat omitted because of collinearity.
-note: sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
-note: n_same_nest_other omitted because of collinearity.
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_cals omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
+. reg log_share_within_nest $XVARS $ZNESTALL_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(8, 41)          =      13.34
@@ -1149,67 +1179,33 @@ Linear regression                               Number of obs     =         50
                   |               Robust
 log_share_withi~t | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 ------------------+----------------------------------------------------------------
-             cals |   .0047697   .0033955     1.40   0.168    -.0020876     .011627
-              fat |          0  (omitted)
-            sugar |          0  (omitted)
+             cals |   .0011028   .0034118     0.32   0.748    -.0057875    .0079932
+              fat |  -.0219505   .0694076    -0.32   0.753    -.1621221     .118221
+            sugar |   -.045247   .0238471    -1.90   0.065    -.0934072    .0029131
          own_cals |  -.0002799   .0012106    -0.23   0.818    -.0027248    .0021651
-          own_fat |  -.0117904    .057577    -0.20   0.839    -.1280695    .1044888
-        own_sugar |   .0097602   .0187916     0.52   0.606    -.0281902    .0477105
-       rival_cals |          0  (omitted)
-        rival_fat |   .0219505   .0694076     0.32   0.753    -.1182211     .162122
-      rival_sugar |          0  (omitted)
-n_same_nest_other |          0  (omitted)
-     n_rival_nest |          0  (omitted)
-    nest_own_cals |          0  (omitted)
-     nest_own_fat |          0  (omitted)
-   nest_own_sugar |   .0452471   .0238471     1.90   0.065    -.0029131    .0934072
-  nest_rival_cals |   .0011995   .0003479     3.45   0.001      .000497    .0019021
-   nest_rival_fat |          0  (omitted)
- nest_rival_sugar |   .0178947   .0265924     0.67   0.505    -.0358097     .071599
-            _cons |  -24.39158   11.89529    -2.05   0.047    -48.41461   -.3685514
+          own_fat |  -.0337409   .0329661    -1.02   0.312    -.1003172    .0328354
+        own_sugar |   .0097602   .0187916     0.52   0.606    -.0281901    .0477105
+n_same_nest_other |   .6679136   .2907147     2.30   0.027     .0808034    1.255024
+    nest_own_cals |  -.0036669   .0014157    -2.59   0.013    -.0065259   -.0008078
+            _cons |  -4.716888   1.246249    -3.78   0.000    -7.233738   -2.200038
 -----------------------------------------------------------------------------------
 
 . eststo FS_lnsjgnested
 
-. test $ZNESTALL
+. test $ZNESTALL_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
- ( 7)  o.n_same_nest_other = 0
- ( 8)  o.n_rival_nest = 0
- ( 9)  o.nest_own_cals = 0
- (10)  o.nest_own_fat = 0
- (11)  nest_own_sugar = 0
- (12)  nest_rival_cals = 0
- (13)  o.nest_rival_fat = 0
- (14)  nest_rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
-       Constraint 7 dropped
-       Constraint 8 dropped
-       Constraint 9 dropped
-       Constraint 10 dropped
-       Constraint 13 dropped
+ ( 4)  n_same_nest_other = 0
+ ( 5)  nest_own_cals = 0
 
-       F(  7,    41) =    6.20
-            Prob > F =    0.0001
+       F(  5,    41) =    7.43
+            Prob > F =    0.0000
 
 . 
 . * IV nested e weakivtest. Para múltiplas endógenas, reportar também testes separados acima.
-. ivregress 2sls delta $XVARS (price log_share_within_nest = $ZNESTALL), vce(robust)
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_own_sugar omitted because of collinearity.
-note: nest_rival_cals omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
-note: nest_rival_sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_fat omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
+. ivregress 2sls delta $XVARS (price log_share_within_nest = $ZNESTALL_EFF), vce(robust)
 
 Instrumental-variables 2SLS regression            Number of obs   =         50
                                                   Wald chi2(5)    =      19.82
@@ -1221,12 +1217,12 @@ Instrumental-variables 2SLS regression            Number of obs   =         50
                       |               Robust
                 delta | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
 ----------------------+----------------------------------------------------------------
-                price |  -.3414074   .2142227    -1.59   0.111    -.7612761    .0784614
-log_share_within_nest |   .4126007   .1245171     3.31   0.001     .1685517    .6566497
+                price |  -.3414074   .2142227    -1.59   0.111    -.7612762    .0784613
+log_share_within_nest |   .4126007   .1245171     3.31   0.001     .1685517    .6566496
                  cals |   .0020777   .0020141     1.03   0.302    -.0018698    .0060252
                   fat |  -.0087123   .0304529    -0.29   0.775    -.0683988    .0509742
                 sugar |  -.0291902   .0109055    -2.68   0.007    -.0505645   -.0078158
-                _cons |  -.6720501   1.008852    -0.67   0.505    -2.649364    1.305264
+                _cons |    -.67205   1.008852    -0.67   0.505    -2.649364    1.305264
 ---------------------------------------------------------------------------------------
 Endogenous: price log_share_within_nest
 Exogenous:  cals fat sugar own_cals own_fat own_sugar n_same_nest_other nest_own_cals
@@ -1287,7 +1283,7 @@ end of do-file
 
 . postfile coefh str48 model str32 parameter double estimate std_error t_stat p_value gmm_objective sigma_nested using `
 > coefpost', replace
-(file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000001.tmp not found)
+(file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000001.tmp not found)
 
 . 
 . local allmodels "OLS IV_own IV_rival IV_both GMM_own_1 GMM_own_2 GMM_rival_1 GMM_rival_2 GMM_both_1 GMM_both_2 IV_nest
@@ -1355,12 +1351,14 @@ end of do-file
 
 . export_csv_tex, csv("$TABCsv/01_all_coefficients.csv") tex("$TABTEX/01_all_coefficients.tex") caption("Coeficientes es
 > timados") label("tab:all-coef")
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/01_all_coefficients.csv not
-    found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/01_all_coefficients.csv saved
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/01_all_coefficients.tex not
-    found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/01_all_coefficients.tex saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/01_all_coefficients.csv
+    not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/01_all_coefficients.csv sa
+> ved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/01_all_coefficients.tex
+    not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/01_all_coefficients.tex sa
+> ved
 
 . 
 . * -------------------------
@@ -1383,16 +1381,14 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 
 .     export_csv_tex, csv("$TABCsv/02_price_parameter_comparison.csv") tex("$TABTEX/02_price_parameter_comparison.tex") 
 > caption("Comparação do parâmetro de preço") label("tab:price-compare")
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/02_price_parameter_comparison.
-    > csv not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/02_price_parameter_comparison.c
-> sv saved
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/02_price_parameter_comparison.
-    > tex not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/02_price_parameter_comparison.t
-> ex saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/csv/02_price_parameter_comparison.csv not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/02_price_parameter_compari
+> son.csv saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/tex/02_price_parameter_comparison.tex not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/02_price_parameter_compari
+> son.tex saved
 
 . restore
 
@@ -1428,7 +1424,7 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 .     tempfile rows_all
 
 .     save `rows_all'
-file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000004.tmp saved as .dta format
+file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000004.tmp saved as .dta format
 
 . restore
 
@@ -1447,7 +1443,7 @@ file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000004.tmp saved as .dta f
 .     tempfile cols_all
 
 .     save `cols_all'
-file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000006.tmp saved as .dta format
+file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000006.tmp saved as .dta format
 
 . restore
 
@@ -1461,16 +1457,14 @@ file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000006.tmp saved as .dta f
 
 . export_csv_tex, csv("$TABCsv/03_elasticity_matrix_simple_logit.csv") tex("$TABTEX/03_elasticity_matrix_simple_logit.te
 > x") caption("Matriz de elasticidades - logit simples") label("tab:elas-simple")
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/03_elasticity_matrix_simple_lo
-    > git.csv not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/03_elasticity_matrix_simple_log
-> it.csv saved
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/03_elasticity_matrix_simple_lo
-    > git.tex not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/03_elasticity_matrix_simple_log
-> it.tex saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/csv/03_elasticity_matrix_simple_logit.csv not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/03_elasticity_matrix_simpl
+> e_logit.csv saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/tex/03_elasticity_matrix_simple_logit.tex not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/03_elasticity_matrix_simpl
+> e_logit.tex saved
 
 . 
 . use "$OUTDATA/prepared_data_stata.dta", clear
@@ -1495,7 +1489,7 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 .     tempfile rows_sub
 
 .     save `rows_sub'
-file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000008.tmp saved as .dta format
+file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000008.tmp saved as .dta format
 
 . restore
 
@@ -1514,7 +1508,7 @@ file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000008.tmp saved as .dta f
 .     tempfile cols_sub
 
 .     save `cols_sub'
-file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_00000a.tmp saved as .dta format
+file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_00000a.tmp saved as .dta format
 
 . restore
 
@@ -1528,16 +1522,14 @@ file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_00000a.tmp saved as .dta f
 
 . export_csv_tex, csv("$TABCsv/04_elasticity_matrix_simple_logit_subset.csv") tex("$TABTEX/04_elasticity_matrix_simple_l
 > ogit_subset.tex") caption("Matriz de elasticidades - logit simples - subconjunto") label("tab:elas-simple-subset")
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/04_elasticity_matrix_simple_lo
-    > git_subset.csv not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/04_elasticity_matrix_simple_log
-> it_subset.csv saved
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/04_elasticity_matrix_simple_lo
-    > git_subset.tex not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/04_elasticity_matrix_simple_log
-> it_subset.tex saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/csv/04_elasticity_matrix_simple_logit_subset.csv not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/04_elasticity_matrix_simpl
+> e_logit_subset.csv saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/tex/04_elasticity_matrix_simple_logit_subset.tex not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/04_elasticity_matrix_simpl
+> e_logit_subset.tex saved
 
 . 
 . * -------------------------
@@ -1553,16 +1545,14 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 
 . export_csv_tex, csv("$TABCsv/05_own_elasticities_simple_logit.csv") tex("$TABTEX/05_own_elasticities_simple_logit.tex"
 > ) caption("Elasticidades próprias - logit simples") label("tab:own-elas-simple")
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/05_own_elasticities_simple_log
-    > it.csv not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/05_own_elasticities_simple_logi
-> t.csv saved
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/05_own_elasticities_simple_log
-    > it.tex not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/05_own_elasticities_simple_logi
-> t.tex saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/csv/05_own_elasticities_simple_logit.csv not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/05_own_elasticities_simple
+> _logit.csv saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/tex/05_own_elasticities_simple_logit.tex not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/05_own_elasticities_simple
+> _logit.tex saved
 
 . 
 . * -------------------------
@@ -1678,7 +1668,7 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 .     tempfile nrows
 
 .     save `nrows'
-file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_00000c.tmp saved as .dta format
+file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_00000c.tmp saved as .dta format
 
 . restore
 
@@ -1693,7 +1683,7 @@ file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_00000c.tmp saved as .dta f
 .     tempfile ncols
 
 .     save `ncols'
-file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_00000e.tmp saved as .dta format
+file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_00000e.tmp saved as .dta format
 
 . restore
 
@@ -1725,16 +1715,14 @@ file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_00000e.tmp saved as .dta f
 
 . export_csv_tex, csv("$TABCsv/06_elasticity_matrix_nested_logit.csv") tex("$TABTEX/06_elasticity_matrix_nested_logit.te
 > x") caption("Matriz de elasticidades - nested logit") label("tab:elas-nested")
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/06_elasticity_matrix_nested_lo
-    > git.csv not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/06_elasticity_matrix_nested_log
-> it.csv saved
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/06_elasticity_matrix_nested_lo
-    > git.tex not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/06_elasticity_matrix_nested_log
-> it.tex saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/csv/06_elasticity_matrix_nested_logit.csv not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/06_elasticity_matrix_neste
+> d_logit.csv saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/tex/06_elasticity_matrix_nested_logit.tex not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/06_elasticity_matrix_neste
+> d_logit.tex saved
 
 . 
 . use "$OUTDATA/prepared_data_stata.dta", clear
@@ -1759,16 +1747,14 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 
 . export_csv_tex, csv("$TABCsv/07_own_elasticities_nested_logit.csv") tex("$TABTEX/07_own_elasticities_nested_logit.tex"
 > ) caption("Elasticidades próprias - nested logit") label("tab:own-elas-nested")
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/07_own_elasticities_nested_log
-    > it.csv not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/07_own_elasticities_nested_logi
-> t.csv saved
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/07_own_elasticities_nested_log
-    > it.tex not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/07_own_elasticities_nested_logi
-> t.tex saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/csv/07_own_elasticities_nested_logit.csv not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/07_own_elasticities_nested
+> _logit.csv saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/tex/07_own_elasticities_nested_logit.tex not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/07_own_elasticities_nested
+> _logit.tex saved
 
 . 
 . * -------------------------
@@ -1824,10 +1810,12 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 
 . export_csv_tex, csv("$TABCsv/08_markups.csv") tex("$TABTEX/08_markups.tex") caption("Markups implícitos - logit simple
 > s") label("tab:markups")
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/08_markups.csv not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/08_markups.csv saved
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/08_markups.tex not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/08_markups.tex saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/08_markups.csv not
+    found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/08_markups.csv saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/08_markups.tex not
+    found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/08_markups.tex saved
 
 . 
 . * -------------------------
@@ -1835,9 +1823,9 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 . * -------------------------
 . tempfile fspost
 
-. postfile fsh str32 endogenous_variable double excluded_instruments partial_F_homoskedastic robust_Wald_F_manual first_
-> stage_R2 str24 specification using `fspost', replace
-(file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_00000f.tmp not found)
+. postfile fsh str32 endogenous_variable double excluded_instruments effective_instruments partial_F_homoskedastic robus
+> t_Wald_F_manual first_stage_R2 str24 specification using `fspost', replace
+(file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_00000f.tmp not found)
 
 . use "$OUTDATA/prepared_data_stata.dta", clear
 
@@ -1853,15 +1841,90 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/t
 . global ZNESTALL "$ZOWN $ZRIVAL $ZNEST"
 
 . 
-. reg price $XVARS $ZBOTH
-note: fat omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
+. * Diagnóstico só com os instrumentos linearmente independentes: own e rival são
+. * colineares num único mercado (ver stata/indep_instr.do).
+. do "$ROOT/stata/indep_instr.do"
+
+. /****************************************************************************************
+> indep_instr: seleciona, na ordem dada, os instrumentos excluídos linearmente
+> independentes da constante, dos controles e dos instrumentos anteriores.
+> 
+> Uso:  indep_instr <instrumentos>, controls(<controles>)
+>       -> r(varlist) com os instrumentos efetivos
+> 
+> Por que existe: num único mercado, rival_x = total_x - x - own_x, e total_x é
+> constante. Os blocos own e rival são, portanto, colineares com a constante e as
+> características: ZBOTH tem 3 colunas efetivas de 6 e ZNESTALL, 5 de 14. O Stata
+> nem sempre omite essas colunas automaticamente (os valores com casas decimais
+> geram resíduos de arredondamento da ordem de 1e-16), e o teste conjunto de todas
+> as colunas produz um F sem sentido. O critério abaixo é o mesmo usado nas
+> versões R e Python do pacote.
+> ****************************************************************************************/
+. 
+. capture mata: mata drop _indep_instr()
+
+. mata:
+------------------------------------------------- mata (type end to exit) ----------------------------------------------
+: void _indep_instr(string scalar ctrl, string scalar inst)
+> {
+>     real matrix B, Z
+>     real colvector z, r
+>     string rowvector nomes
+>     string scalar manter
+>     real scalar j
+> 
+>     B = (J(st_nobs(), 1, 1), st_data(., tokens(ctrl)))
+>     nomes = tokens(inst)
+>     Z = st_data(., nomes)
+>     manter = ""
+>     for (j = 1; j <= cols(Z); j++) {
+>         z = Z[., j]
+>         r = z - B * qrsolve(B, z)
+>         if (norm(r) > 1e-8 * max((norm(z), 1))) {
+>             manter = manter + " " + nomes[j]
+>             B = (B, z)
+>         }
+>     }
+>     st_local("instr_efetivos", strtrim(manter))
+> }
+
+: end
+------------------------------------------------------------------------------------------------------------------------
+
+. 
+. capture program drop indep_instr
+
+. program define indep_instr, rclass
+  1.     syntax varlist(numeric), CONTrols(varlist numeric)
+  2.     local instr_efetivos ""
+  3.     mata: _indep_instr("`controls'", "`varlist'")
+  4.     local n_lista : word count `varlist'
+  5.     local n_efet  : word count `instr_efetivos'
+  6.     di as text "[indep_instr] instrumentos efetivos: `n_efet' de `n_lista' (`instr_efetivos')"
+  7.     return local varlist "`instr_efetivos'"
+  8.     return scalar k = `n_efet'
+  9. end
+
+. 
+end of do-file
+
+. indep_instr $ZBOTH, controls($XVARS)
+[indep_instr] instrumentos efetivos: 3 de 6 (own_cals own_fat own_sugar)
+
+. global ZBOTH_EFF "`r(varlist)'"
+
+. indep_instr $ZNESTALL, controls($XVARS)
+[indep_instr] instrumentos efetivos: 5 de 14 (own_cals own_fat own_sugar n_same_nest_other nest_own_cals)
+
+. global ZNESTALL_EFF "`r(varlist)'"
+
+. 
+. reg price $XVARS $ZBOTH_EFF
 
       Source |       SS           df       MS      Number of obs   =        50
 -------------+----------------------------------   F(6, 43)        =      1.59
-       Model |  2.14589991         6  .357649986   Prob > F        =    0.1744
-    Residual |  9.69435009        43  .225450002   R-squared       =    0.1812
+       Model |  2.14589986         6  .357649976   Prob > F        =    0.1744
+    Residual |  9.69435014        43  .225450003   R-squared       =    0.1812
 -------------+----------------------------------   Adj R-squared   =    0.0670
        Total |    11.84025        49  .241637755   Root MSE        =    .47482
 
@@ -1869,39 +1932,28 @@ note: rival_sugar omitted because of collinearity.
        price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
         cals |  -.0047293    .002801    -1.69   0.099     -.010378    .0009195
-         fat |          0  (omitted)
+         fat |   .0025583   .0704448     0.04   0.971    -.1395071    .1446238
        sugar |   .0231264   .0248398     0.93   0.357    -.0269677    .0732206
-    own_cals |  -.0010493   .0015443    -0.68   0.501    -.0041636    .0020651
-     own_fat |  -.0368122   .0589171    -0.62   0.535    -.1556299    .0820055
-   own_sugar |   .0191069   .0236848     0.81   0.424     -.028658    .0668719
-  rival_cals |          0  (omitted)
-   rival_fat |  -.0025582   .0704447    -0.04   0.971    -.1446236    .1395072
- rival_sugar |          0  (omitted)
-       _cons |   3.634262   5.593268     0.65   0.519    -7.645637    14.91416
+    own_cals |  -.0010492   .0015443    -0.68   0.501    -.0041636    .0020651
+     own_fat |  -.0342539   .0414988    -0.83   0.414    -.1179443    .0494365
+   own_sugar |   .0191069   .0236848     0.81   0.424    -.0286581    .0668719
+       _cons |   3.428582   .5310174     6.46   0.000     2.357683     4.49948
 ------------------------------------------------------------------------------
 
-. test $ZBOTH
+. test $ZBOTH_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
 
-       F(  4,    43) =    1.10
-            Prob > F =    0.3666
+       F(  3,    43) =    1.25
+            Prob > F =    0.3031
 
 . scalar f_homo = r(F)
 
 . scalar r2fs = e(r2)
 
-. reg price $XVARS $ZBOTH, vce(robust)
-note: fat omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
+. reg price $XVARS $ZBOTH_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(6, 43)          =       2.06
@@ -1914,118 +1966,70 @@ Linear regression                               Number of obs     =         50
        price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
         cals |  -.0047293   .0022813    -2.07   0.044    -.0093299   -.0001286
-         fat |          0  (omitted)
-       sugar |   .0231264   .0240092     0.96   0.341    -.0252927    .0715456
-    own_cals |  -.0010493   .0015325    -0.68   0.497    -.0041398    .0020413
-     own_fat |  -.0368122   .0479435    -0.77   0.447    -.1334995    .0598751
-   own_sugar |   .0191069   .0237163     0.81   0.425    -.0287216    .0669355
-  rival_cals |          0  (omitted)
-   rival_fat |  -.0025582   .0710037    -0.04   0.971    -.1457508    .1406344
- rival_sugar |          0  (omitted)
-       _cons |   3.634262     5.5582     0.65   0.517    -7.574917    14.84344
+         fat |   .0025583   .0710037     0.04   0.971    -.1406343     .145751
+       sugar |   .0231264   .0240092     0.96   0.341    -.0252928    .0715456
+    own_cals |  -.0010492   .0015325    -0.68   0.497    -.0041398    .0020413
+     own_fat |  -.0342539   .0427652    -0.80   0.428    -.1204982    .0519904
+   own_sugar |   .0191069   .0237163     0.81   0.425    -.0287217    .0669355
+       _cons |   3.428582   .4899068     7.00   0.000      2.44059    4.416573
 ------------------------------------------------------------------------------
 
-. test $ZBOTH
+. test $ZBOTH_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
 
-       F(  4,    43) =    1.07
-            Prob > F =    0.3828
+       F(  3,    43) =    1.02
+            Prob > F =    0.3946
 
 . scalar f_rob = r(F)
 
-. post fsh ("price") (6) (f_homo) (f_rob) (r2fs) ("simple_logit_both")
+. * r(df) = instrumentos efetivos (o Stata omite os colineares)
+. scalar q_eff = r(df)
+
+. post fsh ("price") (6) (q_eff) (f_homo) (f_rob) (r2fs) ("simple_logit_both")
 
 . 
-. reg price $XVARS $ZNESTALL
-note: fat omitted because of collinearity.
-note: sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
-note: n_same_nest_other omitted because of collinearity.
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_cals omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
+. reg price $XVARS $ZNESTALL_EFF
 
       Source |       SS           df       MS      Number of obs   =        50
 -------------+----------------------------------   F(8, 41)        =      2.42
-       Model |  3.80051045         8  .475063806   Prob > F        =    0.0304
-    Residual |  8.03973955        41  .196091209   R-squared       =    0.3210
+       Model |  3.80051004         8  .475063755   Prob > F        =    0.0304
+    Residual |  8.03973996        41  .196091218   R-squared       =    0.3210
 -------------+----------------------------------   Adj R-squared   =    0.1885
        Total |    11.84025        49  .241637755   Root MSE        =    .44282
 
 -----------------------------------------------------------------------------------
             price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 ------------------+----------------------------------------------------------------
-             cals |  -.0031607   .0031088    -1.02   0.315    -.0094391    .0031176
-              fat |          0  (omitted)
-            sugar |          0  (omitted)
+             cals |  -.0073087   .0029841    -2.45   0.019    -.0133352   -.0012821
+              fat |  -.0303244   .0667965    -0.45   0.652    -.1652228    .1045739
+            sugar |   .0208136   .0245912     0.85   0.402    -.0288492    .0704765
          own_cals |   -.001138   .0014408    -0.79   0.434    -.0040478    .0017717
-          own_fat |  -.0149283   .0554994    -0.27   0.789    -.1270117     .097155
-        own_sugar |   .0224969   .0221521     1.02   0.316    -.0222401    .0672339
-       rival_cals |          0  (omitted)
-        rival_fat |   .0303246   .0667965     0.45   0.652    -.1045737    .1652229
-      rival_sugar |          0  (omitted)
-n_same_nest_other |          0  (omitted)
-     n_rival_nest |          0  (omitted)
-    nest_own_cals |          0  (omitted)
-     nest_own_fat |          0  (omitted)
-   nest_own_sugar |  -.0208136   .0245912    -0.85   0.402    -.0704765    .0288492
-  nest_rival_cals |   .0010262   .0003913     2.62   0.012     .0002359    .0018166
-   nest_rival_fat |          0  (omitted)
- nest_rival_sugar |  -.0554197   .0261739    -2.12   0.040     -.108279   -.0025603
-            _cons |   17.95374   11.28612     1.59   0.119    -4.839051    40.74653
+          own_fat |  -.0452529    .039383    -1.15   0.257    -.1247884    .0342827
+        own_sugar |   .0224969   .0221521     1.02   0.316    -.0222401    .0672338
+n_same_nest_other |   .8450417   .3014086     2.80   0.008     .2363346    1.453749
+    nest_own_cals |  -.0041479   .0015001    -2.77   0.008    -.0071774   -.0011184
+            _cons |   .0220839   1.292766     0.02   0.986    -2.588711    2.632878
 -----------------------------------------------------------------------------------
 
-. test $ZNESTALL
+. test $ZNESTALL_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
- ( 7)  o.n_same_nest_other = 0
- ( 8)  o.n_rival_nest = 0
- ( 9)  o.nest_own_cals = 0
- (10)  o.nest_own_fat = 0
- (11)  nest_own_sugar = 0
- (12)  nest_rival_cals = 0
- (13)  o.nest_rival_fat = 0
- (14)  nest_rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
-       Constraint 7 dropped
-       Constraint 8 dropped
-       Constraint 9 dropped
-       Constraint 10 dropped
-       Constraint 13 dropped
+ ( 4)  n_same_nest_other = 0
+ ( 5)  nest_own_cals = 0
 
-       F(  7,    41) =    2.11
-            Prob > F =    0.0638
+       F(  5,    41) =    2.55
+            Prob > F =    0.0424
 
 . scalar f_homo = r(F)
 
 . scalar r2fs = e(r2)
 
-. reg price $XVARS $ZNESTALL, vce(robust)
-note: fat omitted because of collinearity.
-note: sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
-note: n_same_nest_other omitted because of collinearity.
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_cals omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
+. reg price $XVARS $ZNESTALL_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(8, 41)          =       4.43
@@ -2037,140 +2041,75 @@ Linear regression                               Number of obs     =         50
                   |               Robust
             price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 ------------------+----------------------------------------------------------------
-             cals |  -.0031607   .0028255    -1.12   0.270    -.0088669    .0025454
-              fat |          0  (omitted)
-            sugar |          0  (omitted)
+             cals |  -.0073087   .0027386    -2.67   0.011    -.0128395   -.0017779
+              fat |  -.0303244   .0668084    -0.45   0.652    -.1652468    .1045979
+            sugar |   .0208136   .0240087     0.87   0.391     -.027673    .0693002
          own_cals |   -.001138   .0015569    -0.73   0.469    -.0042822    .0020061
-          own_fat |  -.0149283   .0420618    -0.35   0.724    -.0998739    .0700172
-        own_sugar |   .0224969   .0241964     0.93   0.358    -.0263687    .0713625
-       rival_cals |          0  (omitted)
-        rival_fat |   .0303246   .0668084     0.45   0.652    -.1045978    .1652469
-      rival_sugar |          0  (omitted)
-n_same_nest_other |          0  (omitted)
-     n_rival_nest |          0  (omitted)
-    nest_own_cals |          0  (omitted)
-     nest_own_fat |          0  (omitted)
-   nest_own_sugar |  -.0208136   .0240087    -0.87   0.391    -.0693002     .027673
-  nest_rival_cals |   .0010262   .0003283     3.13   0.003     .0003632    .0016893
-   nest_rival_fat |          0  (omitted)
- nest_rival_sugar |  -.0554197   .0260259    -2.13   0.039    -.1079801   -.0028592
-            _cons |   17.95374   10.68981     1.68   0.101    -3.634775    39.54225
+          own_fat |  -.0452529   .0436631    -1.04   0.306    -.1334323    .0429266
+        own_sugar |   .0224969   .0241964     0.93   0.358    -.0263688    .0713625
+n_same_nest_other |   .8450417     .26258     3.22   0.003     .3147506    1.375333
+    nest_own_cals |  -.0041479   .0012925    -3.21   0.003    -.0067582   -.0015376
+            _cons |   .0220839   1.191567     0.02   0.985    -2.384334    2.428502
 -----------------------------------------------------------------------------------
 
-. test $ZNESTALL
+. test $ZNESTALL_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
- ( 7)  o.n_same_nest_other = 0
- ( 8)  o.n_rival_nest = 0
- ( 9)  o.nest_own_cals = 0
- (10)  o.nest_own_fat = 0
- (11)  nest_own_sugar = 0
- (12)  nest_rival_cals = 0
- (13)  o.nest_rival_fat = 0
- (14)  nest_rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
-       Constraint 7 dropped
-       Constraint 8 dropped
-       Constraint 9 dropped
-       Constraint 10 dropped
-       Constraint 13 dropped
+ ( 4)  n_same_nest_other = 0
+ ( 5)  nest_own_cals = 0
 
-       F(  7,    41) =    3.09
-            Prob > F =    0.0104
+       F(  5,    41) =    3.33
+            Prob > F =    0.0130
 
 . scalar f_rob = r(F)
 
-. post fsh ("price") (14) (f_homo) (f_rob) (r2fs) ("nested_logit")
+. * r(df) = instrumentos efetivos (o Stata omite os colineares)
+. scalar q_eff = r(df)
+
+. post fsh ("price") (14) (q_eff) (f_homo) (f_rob) (r2fs) ("nested_logit")
 
 . 
-. reg log_share_within_nest $XVARS $ZNESTALL
-note: fat omitted because of collinearity.
-note: sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
-note: n_same_nest_other omitted because of collinearity.
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_cals omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
+. reg log_share_within_nest $XVARS $ZNESTALL_EFF
 
       Source |       SS           df       MS      Number of obs   =        50
 -------------+----------------------------------   F(8, 41)        =      5.67
-       Model |  7.90309667         8  .987887083   Prob > F        =    0.0001
-    Residual |  7.14197858        41  .174194599   R-squared       =    0.5253
+       Model |  7.90309886         8  .987887358   Prob > F        =    0.0001
+    Residual |   7.1419778        41   .17419458   R-squared       =    0.5253
 -------------+----------------------------------   Adj R-squared   =    0.4327
-       Total |  15.0450752        49  .307042352   Root MSE        =    .41737
+       Total |  15.0450767        49  .307042381   Root MSE        =    .41737
 
 -----------------------------------------------------------------------------------
 log_share_withi~t | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 ------------------+----------------------------------------------------------------
-             cals |   .0047697   .0029301     1.63   0.111    -.0011477    .0106871
-              fat |          0  (omitted)
-            sugar |          0  (omitted)
+             cals |   .0011028   .0028126     0.39   0.697    -.0045773    .0067829
+              fat |  -.0219505   .0629567    -0.35   0.729    -.1490942    .1051932
+            sugar |   -.045247   .0231775    -1.95   0.058     -.092055    .0015609
          own_cals |  -.0002799    .001358    -0.21   0.838    -.0030223    .0024626
-          own_fat |  -.0117904    .052309    -0.23   0.823    -.1174306    .0938498
+          own_fat |  -.0337409    .037119    -0.91   0.369    -.1087043    .0412225
         own_sugar |   .0097602   .0208786     0.47   0.643    -.0324051    .0519255
-       rival_cals |          0  (omitted)
-        rival_fat |   .0219505   .0629567     0.35   0.729    -.1051932    .1490942
-      rival_sugar |          0  (omitted)
-n_same_nest_other |          0  (omitted)
-     n_rival_nest |          0  (omitted)
-    nest_own_cals |          0  (omitted)
-     nest_own_fat |          0  (omitted)
-   nest_own_sugar |   .0452471   .0231775     1.95   0.058    -.0015609     .092055
-  nest_rival_cals |   .0011995   .0003689     3.25   0.002     .0004546    .0019444
-   nest_rival_fat |          0  (omitted)
- nest_rival_sugar |   .0178947   .0246693     0.73   0.472     -.031926    .0677154
-            _cons |  -24.39158   10.63734    -2.29   0.027    -45.87412   -2.909032
+n_same_nest_other |   .6679136   .2840821     2.35   0.024     .0941981    1.241629
+    nest_own_cals |  -.0036669   .0014139    -2.59   0.013    -.0065222   -.0008115
+            _cons |  -4.716888   1.218452    -3.87   0.000    -7.177601   -2.256175
 -----------------------------------------------------------------------------------
 
-. test $ZNESTALL
+. test $ZNESTALL_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
- ( 7)  o.n_same_nest_other = 0
- ( 8)  o.n_rival_nest = 0
- ( 9)  o.nest_own_cals = 0
- (10)  o.nest_own_fat = 0
- (11)  nest_own_sugar = 0
- (12)  nest_rival_cals = 0
- (13)  o.nest_rival_fat = 0
- (14)  nest_rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
-       Constraint 7 dropped
-       Constraint 8 dropped
-       Constraint 9 dropped
-       Constraint 10 dropped
-       Constraint 13 dropped
+ ( 4)  n_same_nest_other = 0
+ ( 5)  nest_own_cals = 0
 
-       F(  7,    41) =    5.06
-            Prob > F =    0.0003
+       F(  5,    41) =    7.02
+            Prob > F =    0.0001
 
 . scalar f_homo = r(F)
 
 . scalar r2fs = e(r2)
 
-. reg log_share_within_nest $XVARS $ZNESTALL, vce(robust)
-note: fat omitted because of collinearity.
-note: sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
-note: n_same_nest_other omitted because of collinearity.
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_cals omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
+. reg log_share_within_nest $XVARS $ZNESTALL_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(8, 41)          =      13.34
@@ -2182,56 +2121,34 @@ Linear regression                               Number of obs     =         50
                   |               Robust
 log_share_withi~t | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 ------------------+----------------------------------------------------------------
-             cals |   .0047697   .0033955     1.40   0.168    -.0020876     .011627
-              fat |          0  (omitted)
-            sugar |          0  (omitted)
+             cals |   .0011028   .0034118     0.32   0.748    -.0057875    .0079932
+              fat |  -.0219505   .0694076    -0.32   0.753    -.1621221     .118221
+            sugar |   -.045247   .0238471    -1.90   0.065    -.0934072    .0029131
          own_cals |  -.0002799   .0012106    -0.23   0.818    -.0027248    .0021651
-          own_fat |  -.0117904    .057577    -0.20   0.839    -.1280695    .1044888
-        own_sugar |   .0097602   .0187916     0.52   0.606    -.0281902    .0477105
-       rival_cals |          0  (omitted)
-        rival_fat |   .0219505   .0694076     0.32   0.753    -.1182211     .162122
-      rival_sugar |          0  (omitted)
-n_same_nest_other |          0  (omitted)
-     n_rival_nest |          0  (omitted)
-    nest_own_cals |          0  (omitted)
-     nest_own_fat |          0  (omitted)
-   nest_own_sugar |   .0452471   .0238471     1.90   0.065    -.0029131    .0934072
-  nest_rival_cals |   .0011995   .0003479     3.45   0.001      .000497    .0019021
-   nest_rival_fat |          0  (omitted)
- nest_rival_sugar |   .0178947   .0265924     0.67   0.505    -.0358097     .071599
-            _cons |  -24.39158   11.89529    -2.05   0.047    -48.41461   -.3685514
+          own_fat |  -.0337409   .0329661    -1.02   0.312    -.1003172    .0328354
+        own_sugar |   .0097602   .0187916     0.52   0.606    -.0281901    .0477105
+n_same_nest_other |   .6679136   .2907147     2.30   0.027     .0808034    1.255024
+    nest_own_cals |  -.0036669   .0014157    -2.59   0.013    -.0065259   -.0008078
+            _cons |  -4.716888   1.246249    -3.78   0.000    -7.233738   -2.200038
 -----------------------------------------------------------------------------------
 
-. test $ZNESTALL
+. test $ZNESTALL_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
- ( 7)  o.n_same_nest_other = 0
- ( 8)  o.n_rival_nest = 0
- ( 9)  o.nest_own_cals = 0
- (10)  o.nest_own_fat = 0
- (11)  nest_own_sugar = 0
- (12)  nest_rival_cals = 0
- (13)  o.nest_rival_fat = 0
- (14)  nest_rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
-       Constraint 7 dropped
-       Constraint 8 dropped
-       Constraint 9 dropped
-       Constraint 10 dropped
-       Constraint 13 dropped
+ ( 4)  n_same_nest_other = 0
+ ( 5)  nest_own_cals = 0
 
-       F(  7,    41) =    6.20
-            Prob > F =    0.0001
+       F(  5,    41) =    7.43
+            Prob > F =    0.0000
 
 . scalar f_rob = r(F)
 
-. post fsh ("log_share_within_nest") (14) (f_homo) (f_rob) (r2fs) ("nested_logit")
+. * r(df) = instrumentos efetivos (o Stata omite os colineares)
+. scalar q_eff = r(df)
+
+. post fsh ("log_share_within_nest") (14) (q_eff) (f_homo) (f_rob) (r2fs) ("nested_logit")
 
 . 
 . postclose fsh
@@ -2240,16 +2157,14 @@ n_same_nest_other |          0  (omitted)
 
 . export_csv_tex, csv("$TABCsv/09_first_stage_diagnostics.csv") tex("$TABTEX/09_first_stage_diagnostics.tex") caption("D
 > iagnóstico de primeiro estágio") label("tab:first-stage")
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/09_first_stage_diagnostics.csv
-    not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/csv/09_first_stage_diagnostics.csv 
-> saved
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/09_first_stage_diagnostics.tex
-    not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/tables/tex/09_first_stage_diagnostics.tex 
-> saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/csv/09_first_stage_diagnostics.csv not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/csv/09_first_stage_diagnostics
+> .csv saved
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/tables/tex/09_first_stage_diagnostics.tex not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/tables/tex/09_first_stage_diagnostics
+> .tex saved
 
 . 
 end of do-file
@@ -2344,17 +2259,14 @@ end of do-file
 >     `GBASE' `GRIDXY'
 
 . graph export "$FIGPDF/01_share_vs_transaction_price.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/01_share_vs_transaction_price
-    > .pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/01_share_vs_transaction_price.pdf saved as PDF format
 
 . graph export "$FIGPNG/01_share_vs_transaction_price.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/01_share_vs_transaction_price
-    > .png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/01_share_vs_transaction_price
-    > .png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/01_share_vs_transaction_price.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/01_share_vs_transaction_price.png saved as PNG format
 
 . 
 . * 2. Top 15 produtos por market share.
@@ -2367,14 +2279,14 @@ file
 >     `GBASE' `GRIDHBAR'
 
 . graph export "$FIGPDF/02_top15_market_shares.pdf", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/02_top15_market_shares.pdf
-    saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/02_top15_market_shares.pdf saved as PDF format
 
 . graph export "$FIGPNG/02_top15_market_shares.png", replace width(2800)
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/02_top15_market_shares.png
-    not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/02_top15_market_shares.png
-    saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/02_top15_market_shares.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/02_top15_market_shares.png saved as PNG format
 
 . 
 . * 3. Distribuição de preço por segmento/nest.
@@ -2388,13 +2300,13 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/f
 >     `GBASE' `GRIDY'
 
 . graph export "$FIGPDF/03_price_by_segment.pdf", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/03_price_by_segment.pdf
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/figures/pdf/03_price_by_segment.pdf
     saved as PDF format
 
 . graph export "$FIGPNG/03_price_by_segment.png", replace width(2800)
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/03_price_by_segment.png not
-    found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/03_price_by_segment.png
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/03_price_by_segment.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/figures/png/03_price_by_segment.png
     saved as PNG format
 
 . 
@@ -2408,21 +2320,21 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/f
 >     `GBASE' `GRIDXY'
 
 . graph export "$FIGPDF/04_delta_vs_price.pdf", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/04_delta_vs_price.pdf saved
-    as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/figures/pdf/04_delta_vs_price.pdf
+    saved as PDF format
 
 . graph export "$FIGPNG/04_delta_vs_price.png", replace width(2800)
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/04_delta_vs_price.png not
-    found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/04_delta_vs_price.png saved
-    as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/figures/png/04_delta_vs_price.png
+    not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/figures/png/04_delta_vs_price.png
+    saved as PNG format
 
 . 
 . * 5. Comparação dos coeficientes de preço entre especificações.
 . tempfile pricecomp
 
 . postfile pc str32 model double price_coef using `pricecomp', replace
-(file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000001.tmp not found)
+(file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000001.tmp not found)
 
 . foreach m in OLS IV_own IV_rival IV_both IV_nested {
   2.     capture estimates restore `m'
@@ -2445,8 +2357,8 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/f
 . use `pricecomp', clear
 
 . export delimited using "$OUTDATA/price_parameter_comparison_stata_graph.csv", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/data/price_parameter_comparison_stata_grap
-> h.csv saved
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/data/price_parameter_comparison_stata
+> _graph.csv saved
 
 . graph hbar price_coef, over(model, label(labsize(tiny))) ///
 >     yline(0, `ZERO_LINE') ///
@@ -2456,17 +2368,14 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/d
 >     `GBASE' `GRIDHBAR'
 
 . graph export "$FIGPDF/05_price_coefficient_comparison.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/05_price_coefficient_comparis
-    > on.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/05_price_coefficient_comparison.pdf saved as PDF format
 
 . graph export "$FIGPNG/05_price_coefficient_comparison.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/05_price_coefficient_comparis
-    > on.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/05_price_coefficient_comparis
-    > on.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/05_price_coefficient_comparison.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/05_price_coefficient_comparison.png saved as PNG format
 
 . 
 . * 6. Matriz de elasticidades para os 12 maiores produtos.
@@ -2546,17 +2455,14 @@ xij variables:
 >        `GBASE'
 
 . graph export "$FIGPDF/06_elasticity_matrix_subset.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/06_elasticity_matrix_subset.p
-    > df saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/06_elasticity_matrix_subset.pdf saved as PDF format
 
 . graph export "$FIGPNG/06_elasticity_matrix_subset.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/06_elasticity_matrix_subset.p
-    > ng not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/06_elasticity_matrix_subset.p
-    > ng saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/06_elasticity_matrix_subset.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/06_elasticity_matrix_subset.png saved as PNG format
 
 . 
 . * 7. Elasticidades próprias mais intensas.
@@ -2574,17 +2480,14 @@ file
 >     `GBASE' `GRIDHBAR'
 
 . graph export "$FIGPDF/07_own_price_elasticities.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/07_own_price_elasticities.pdf
-    saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/07_own_price_elasticities.pdf saved as PDF format
 
 . graph export "$FIGPNG/07_own_price_elasticities.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/07_own_price_elasticities.png
-    not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/07_own_price_elasticities.png
-    saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/07_own_price_elasticities.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/07_own_price_elasticities.png saved as PNG format
 
 . 
 . * 18. Distribuição das elasticidades próprias: histograma + densidade kernel.
@@ -2596,20 +2499,17 @@ file
 >     xtitle("`L_EJJ'") ///
 >     ytitle("Densidade") ///
 >     `GBASE' `GRIDXY'
-(bin=7, start=2.0085902, width=.37105662)
+(bin=7, start=2.0085904, width=.37105664)
 
 . graph export "$FIGPDF/18_own_elasticity_hist_density.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/18_own_elasticity_hist_densit
-    > y.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/18_own_elasticity_hist_density.pdf saved as PDF format
 
 . graph export "$FIGPNG/18_own_elasticity_hist_density.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/18_own_elasticity_hist_densit
-    > y.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/18_own_elasticity_hist_densit
-    > y.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/18_own_elasticity_hist_density.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/18_own_elasticity_hist_density.png saved as PNG format
 
 . 
 . * 20. Boxplot das elasticidades próprias.
@@ -2622,17 +2522,14 @@ file
 >     `GBASE' `GRIDY'
 
 . graph export "$FIGPDF/20_own_elasticity_boxplot.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/20_own_elasticity_boxplot.pdf
-    saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/20_own_elasticity_boxplot.pdf saved as PDF format
 
 . graph export "$FIGPNG/20_own_elasticity_boxplot.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/20_own_elasticity_boxplot.png
-    not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/20_own_elasticity_boxplot.png
-    saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/20_own_elasticity_boxplot.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/20_own_elasticity_boxplot.png saved as PNG format
 
 . 
 . * 8. Markups monoproduto versus multiproduto para os maiores markups multiproduto.
@@ -2653,15 +2550,14 @@ file
 >     `GBASE' `GRIDHBAR'
 
 . graph export "$FIGPDF/08_markups_mono_vs_multi.pdf", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/08_markups_mono_vs_multi.pdf
-    saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/08_markups_mono_vs_multi.pdf saved as PDF format
 
 . graph export "$FIGPNG/08_markups_mono_vs_multi.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/08_markups_mono_vs_multi.png
-    not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/08_markups_mono_vs_multi.png
-    saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/08_markups_mono_vs_multi.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/08_markups_mono_vs_multi.png saved as PNG format
 
 . 
 . * 9. Preço observado versus markup multiproduto.
@@ -2672,17 +2568,14 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/f
 >     `GBASE' `GRIDXY'
 
 . graph export "$FIGPDF/09_price_vs_multiproduct_markup.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/09_price_vs_multiproduct_mark
-    > up.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/09_price_vs_multiproduct_markup.pdf saved as PDF format
 
 . graph export "$FIGPNG/09_price_vs_multiproduct_markup.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/09_price_vs_multiproduct_mark
-    > up.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/09_price_vs_multiproduct_mark
-    > up.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/09_price_vs_multiproduct_markup.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/09_price_vs_multiproduct_markup.png saved as PNG format
 
 . 
 . * 19. Distribuição dos markups multiproduto: histograma + densidade kernel.
@@ -2697,17 +2590,14 @@ file
 (bin=1, start=0, width=1)
 
 . graph export "$FIGPDF/19_markup_multiproduct_hist_density.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/19_markup_multiproduct_hist_d
-    > ensity.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/19_markup_multiproduct_hist_density.pdf saved as PDF format
 
 . graph export "$FIGPNG/19_markup_multiproduct_hist_density.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/19_markup_multiproduct_hist_d
-    > ensity.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/19_markup_multiproduct_hist_d
-    > ensity.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/19_markup_multiproduct_hist_density.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/19_markup_multiproduct_hist_density.png saved as PNG format
 
 . 
 . * 21. Boxplot dos markups multiproduto.
@@ -2720,17 +2610,14 @@ file
 >     `GBASE' `GRIDY'
 
 . graph export "$FIGPDF/21_markup_multiproduct_boxplot.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/21_markup_multiproduct_boxplo
-    > t.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/21_markup_multiproduct_boxplot.pdf saved as PDF format
 
 . graph export "$FIGPNG/21_markup_multiproduct_boxplot.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/21_markup_multiproduct_boxplo
-    > t.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/21_markup_multiproduct_boxplo
-    > t.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/21_markup_multiproduct_boxplot.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/21_markup_multiproduct_boxplot.png saved as PNG format
 
 . 
 . * 10. Diagnóstico de força dos instrumentos: F/Wald-F robusto dos primeiros estágios.
@@ -2747,10 +2634,85 @@ file
 
 . global ZNESTALL "$ZOWN $ZRIVAL $ZNEST"
 
-. reg price $XVARS $ZBOTH, vce(robust)
-note: fat omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
+. 
+. * Diagnóstico só com os instrumentos linearmente independentes: own e rival são
+. * colineares num único mercado (ver stata/indep_instr.do).
+. do "$ROOT/stata/indep_instr.do"
+
+. /****************************************************************************************
+> indep_instr: seleciona, na ordem dada, os instrumentos excluídos linearmente
+> independentes da constante, dos controles e dos instrumentos anteriores.
+> 
+> Uso:  indep_instr <instrumentos>, controls(<controles>)
+>       -> r(varlist) com os instrumentos efetivos
+> 
+> Por que existe: num único mercado, rival_x = total_x - x - own_x, e total_x é
+> constante. Os blocos own e rival são, portanto, colineares com a constante e as
+> características: ZBOTH tem 3 colunas efetivas de 6 e ZNESTALL, 5 de 14. O Stata
+> nem sempre omite essas colunas automaticamente (os valores com casas decimais
+> geram resíduos de arredondamento da ordem de 1e-16), e o teste conjunto de todas
+> as colunas produz um F sem sentido. O critério abaixo é o mesmo usado nas
+> versões R e Python do pacote.
+> ****************************************************************************************/
+. 
+. capture mata: mata drop _indep_instr()
+
+. mata:
+------------------------------------------------- mata (type end to exit) ----------------------------------------------
+: void _indep_instr(string scalar ctrl, string scalar inst)
+> {
+>     real matrix B, Z
+>     real colvector z, r
+>     string rowvector nomes
+>     string scalar manter
+>     real scalar j
+> 
+>     B = (J(st_nobs(), 1, 1), st_data(., tokens(ctrl)))
+>     nomes = tokens(inst)
+>     Z = st_data(., nomes)
+>     manter = ""
+>     for (j = 1; j <= cols(Z); j++) {
+>         z = Z[., j]
+>         r = z - B * qrsolve(B, z)
+>         if (norm(r) > 1e-8 * max((norm(z), 1))) {
+>             manter = manter + " " + nomes[j]
+>             B = (B, z)
+>         }
+>     }
+>     st_local("instr_efetivos", strtrim(manter))
+> }
+
+: end
+------------------------------------------------------------------------------------------------------------------------
+
+. 
+. capture program drop indep_instr
+
+. program define indep_instr, rclass
+  1.     syntax varlist(numeric), CONTrols(varlist numeric)
+  2.     local instr_efetivos ""
+  3.     mata: _indep_instr("`controls'", "`varlist'")
+  4.     local n_lista : word count `varlist'
+  5.     local n_efet  : word count `instr_efetivos'
+  6.     di as text "[indep_instr] instrumentos efetivos: `n_efet' de `n_lista' (`instr_efetivos')"
+  7.     return local varlist "`instr_efetivos'"
+  8.     return scalar k = `n_efet'
+  9. end
+
+. 
+end of do-file
+
+. indep_instr $ZBOTH, controls($XVARS)
+[indep_instr] instrumentos efetivos: 3 de 6 (own_cals own_fat own_sugar)
+
+. global ZBOTH_EFF "`r(varlist)'"
+
+. indep_instr $ZNESTALL, controls($XVARS)
+[indep_instr] instrumentos efetivos: 5 de 14 (own_cals own_fat own_sugar n_same_nest_other nest_own_cals)
+
+. global ZNESTALL_EFF "`r(varlist)'"
+
+. reg price $XVARS $ZBOTH_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(6, 43)          =       2.06
@@ -2763,43 +2725,26 @@ Linear regression                               Number of obs     =         50
        price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
         cals |  -.0047293   .0022813    -2.07   0.044    -.0093299   -.0001286
-         fat |          0  (omitted)
-       sugar |   .0231264   .0240092     0.96   0.341    -.0252927    .0715456
-    own_cals |  -.0010493   .0015325    -0.68   0.497    -.0041398    .0020413
-     own_fat |  -.0368122   .0479435    -0.77   0.447    -.1334995    .0598751
-   own_sugar |   .0191069   .0237163     0.81   0.425    -.0287216    .0669355
-  rival_cals |          0  (omitted)
-   rival_fat |  -.0025582   .0710037    -0.04   0.971    -.1457508    .1406344
- rival_sugar |          0  (omitted)
-       _cons |   3.634262     5.5582     0.65   0.517    -7.574917    14.84344
+         fat |   .0025583   .0710037     0.04   0.971    -.1406343     .145751
+       sugar |   .0231264   .0240092     0.96   0.341    -.0252928    .0715456
+    own_cals |  -.0010492   .0015325    -0.68   0.497    -.0041398    .0020413
+     own_fat |  -.0342539   .0427652    -0.80   0.428    -.1204982    .0519904
+   own_sugar |   .0191069   .0237163     0.81   0.425    -.0287217    .0669355
+       _cons |   3.428582   .4899068     7.00   0.000      2.44059    4.416573
 ------------------------------------------------------------------------------
 
-. test $ZBOTH
+. test $ZBOTH_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
 
-       F(  4,    43) =    1.07
-            Prob > F =    0.3828
+       F(  3,    43) =    1.02
+            Prob > F =    0.3946
 
 . scalar F_simple = r(F)
 
-. reg price $XVARS $ZNESTALL, vce(robust)
-note: fat omitted because of collinearity.
-note: sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
-note: n_same_nest_other omitted because of collinearity.
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_cals omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
+. reg price $XVARS $ZNESTALL_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(8, 41)          =       4.43
@@ -2811,65 +2756,31 @@ Linear regression                               Number of obs     =         50
                   |               Robust
             price | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 ------------------+----------------------------------------------------------------
-             cals |  -.0031607   .0028255    -1.12   0.270    -.0088669    .0025454
-              fat |          0  (omitted)
-            sugar |          0  (omitted)
+             cals |  -.0073087   .0027386    -2.67   0.011    -.0128395   -.0017779
+              fat |  -.0303244   .0668084    -0.45   0.652    -.1652468    .1045979
+            sugar |   .0208136   .0240087     0.87   0.391     -.027673    .0693002
          own_cals |   -.001138   .0015569    -0.73   0.469    -.0042822    .0020061
-          own_fat |  -.0149283   .0420618    -0.35   0.724    -.0998739    .0700172
-        own_sugar |   .0224969   .0241964     0.93   0.358    -.0263687    .0713625
-       rival_cals |          0  (omitted)
-        rival_fat |   .0303246   .0668084     0.45   0.652    -.1045978    .1652469
-      rival_sugar |          0  (omitted)
-n_same_nest_other |          0  (omitted)
-     n_rival_nest |          0  (omitted)
-    nest_own_cals |          0  (omitted)
-     nest_own_fat |          0  (omitted)
-   nest_own_sugar |  -.0208136   .0240087    -0.87   0.391    -.0693002     .027673
-  nest_rival_cals |   .0010262   .0003283     3.13   0.003     .0003632    .0016893
-   nest_rival_fat |          0  (omitted)
- nest_rival_sugar |  -.0554197   .0260259    -2.13   0.039    -.1079801   -.0028592
-            _cons |   17.95374   10.68981     1.68   0.101    -3.634775    39.54225
+          own_fat |  -.0452529   .0436631    -1.04   0.306    -.1334323    .0429266
+        own_sugar |   .0224969   .0241964     0.93   0.358    -.0263688    .0713625
+n_same_nest_other |   .8450417     .26258     3.22   0.003     .3147506    1.375333
+    nest_own_cals |  -.0041479   .0012925    -3.21   0.003    -.0067582   -.0015376
+            _cons |   .0220839   1.191567     0.02   0.985    -2.384334    2.428502
 -----------------------------------------------------------------------------------
 
-. test $ZNESTALL
+. test $ZNESTALL_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
- ( 7)  o.n_same_nest_other = 0
- ( 8)  o.n_rival_nest = 0
- ( 9)  o.nest_own_cals = 0
- (10)  o.nest_own_fat = 0
- (11)  nest_own_sugar = 0
- (12)  nest_rival_cals = 0
- (13)  o.nest_rival_fat = 0
- (14)  nest_rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
-       Constraint 7 dropped
-       Constraint 8 dropped
-       Constraint 9 dropped
-       Constraint 10 dropped
-       Constraint 13 dropped
+ ( 4)  n_same_nest_other = 0
+ ( 5)  nest_own_cals = 0
 
-       F(  7,    41) =    3.09
-            Prob > F =    0.0104
+       F(  5,    41) =    3.33
+            Prob > F =    0.0130
 
 . scalar F_nested_price = r(F)
 
-. reg log_share_within_nest $XVARS $ZNESTALL, vce(robust)
-note: fat omitted because of collinearity.
-note: sugar omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
-note: n_same_nest_other omitted because of collinearity.
-note: n_rival_nest omitted because of collinearity.
-note: nest_own_cals omitted because of collinearity.
-note: nest_own_fat omitted because of collinearity.
-note: nest_rival_fat omitted because of collinearity.
+. reg log_share_within_nest $XVARS $ZNESTALL_EFF, vce(robust)
 
 Linear regression                               Number of obs     =         50
                                                 F(8, 41)          =      13.34
@@ -2881,52 +2792,27 @@ Linear regression                               Number of obs     =         50
                   |               Robust
 log_share_withi~t | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
 ------------------+----------------------------------------------------------------
-             cals |   .0047697   .0033955     1.40   0.168    -.0020876     .011627
-              fat |          0  (omitted)
-            sugar |          0  (omitted)
+             cals |   .0011028   .0034118     0.32   0.748    -.0057875    .0079932
+              fat |  -.0219505   .0694076    -0.32   0.753    -.1621221     .118221
+            sugar |   -.045247   .0238471    -1.90   0.065    -.0934072    .0029131
          own_cals |  -.0002799   .0012106    -0.23   0.818    -.0027248    .0021651
-          own_fat |  -.0117904    .057577    -0.20   0.839    -.1280695    .1044888
-        own_sugar |   .0097602   .0187916     0.52   0.606    -.0281902    .0477105
-       rival_cals |          0  (omitted)
-        rival_fat |   .0219505   .0694076     0.32   0.753    -.1182211     .162122
-      rival_sugar |          0  (omitted)
-n_same_nest_other |          0  (omitted)
-     n_rival_nest |          0  (omitted)
-    nest_own_cals |          0  (omitted)
-     nest_own_fat |          0  (omitted)
-   nest_own_sugar |   .0452471   .0238471     1.90   0.065    -.0029131    .0934072
-  nest_rival_cals |   .0011995   .0003479     3.45   0.001      .000497    .0019021
-   nest_rival_fat |          0  (omitted)
- nest_rival_sugar |   .0178947   .0265924     0.67   0.505    -.0358097     .071599
-            _cons |  -24.39158   11.89529    -2.05   0.047    -48.41461   -.3685514
+          own_fat |  -.0337409   .0329661    -1.02   0.312    -.1003172    .0328354
+        own_sugar |   .0097602   .0187916     0.52   0.606    -.0281901    .0477105
+n_same_nest_other |   .6679136   .2907147     2.30   0.027     .0808034    1.255024
+    nest_own_cals |  -.0036669   .0014157    -2.59   0.013    -.0065259   -.0008078
+            _cons |  -4.716888   1.246249    -3.78   0.000    -7.233738   -2.200038
 -----------------------------------------------------------------------------------
 
-. test $ZNESTALL
+. test $ZNESTALL_EFF
 
  ( 1)  own_cals = 0
  ( 2)  own_fat = 0
  ( 3)  own_sugar = 0
- ( 4)  o.rival_cals = 0
- ( 5)  rival_fat = 0
- ( 6)  o.rival_sugar = 0
- ( 7)  o.n_same_nest_other = 0
- ( 8)  o.n_rival_nest = 0
- ( 9)  o.nest_own_cals = 0
- (10)  o.nest_own_fat = 0
- (11)  nest_own_sugar = 0
- (12)  nest_rival_cals = 0
- (13)  o.nest_rival_fat = 0
- (14)  nest_rival_sugar = 0
-       Constraint 4 dropped
-       Constraint 6 dropped
-       Constraint 7 dropped
-       Constraint 8 dropped
-       Constraint 9 dropped
-       Constraint 10 dropped
-       Constraint 13 dropped
+ ( 4)  n_same_nest_other = 0
+ ( 5)  nest_own_cals = 0
 
-       F(  7,    41) =    6.20
-            Prob > F =    0.0001
+       F(  5,    41) =    7.43
+            Prob > F =    0.0000
 
 . scalar F_nested_lnsjg = r(F)
 
@@ -2960,8 +2846,8 @@ Number of observations (_N) was 0, now 3.
 (1 real change made)
 
 . export delimited using "$OUTDATA/first_stage_diagnostics_for_graph_stata.csv", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/data/first_stage_diagnostics_for_graph_sta
-> ta.csv saved
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/data/first_stage_diagnostics_for_grap
+> h_stata.csv saved
 
 . graph bar robust_Wald_F_manual, over(endogenous_variable, label(labsize(small))) ///
 >     yline(10, `ZERO_LINE') ///
@@ -2971,14 +2857,14 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/d
 >     `GBASE' `GRIDY'
 
 . graph export "$FIGPDF/10_first_stage_robust_f.pdf", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/10_first_stage_robust_f.pdf
-    saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/10_first_stage_robust_f.pdf saved as PDF format
 
 . graph export "$FIGPNG/10_first_stage_robust_f.png", replace width(2800)
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/10_first_stage_robust_f.png
-    not found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/10_first_stage_robust_f.png
-    saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/10_first_stage_robust_f.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/10_first_stage_robust_f.png saved as PNG format
 
 . 
 . /****************************************************************************************
@@ -3101,17 +2987,14 @@ Number of observations (_N) was 0, now 250.
 >         `GBASE' `GRIDXY'
 
 .     graph export "$FIGPDF/11_classic_logit_curve_share_vs_utility.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/11_classic_logit_curve_share_
-    > vs_utility.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/11_classic_logit_curve_share_vs_utility.pdf saved as PDF format
 
 .     graph export "$FIGPNG/11_classic_logit_curve_share_vs_utility.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/11_classic_logit_curve_share_
-    > vs_utility.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/11_classic_logit_curve_share_
-    > vs_utility.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/11_classic_logit_curve_share_vs_utility.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/11_classic_logit_curve_share_vs_utility.png saved as PNG format
 
 . restore
 
@@ -3143,17 +3026,14 @@ Number of observations (_N) was 0, now 250.
 >         `GBASE' `GRIDXY'
 
 .     graph export "$FIGPDF/12_focal_product_share_vs_price.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/12_focal_product_share_vs_pri
-    > ce.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/12_focal_product_share_vs_price.pdf saved as PDF format
 
 .     graph export "$FIGPNG/12_focal_product_share_vs_price.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/12_focal_product_share_vs_pri
-    > ce.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/12_focal_product_share_vs_pri
-    > ce.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/12_focal_product_share_vs_price.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/12_focal_product_share_vs_price.png saved as PNG format
 
 . restore
 
@@ -3188,17 +3068,14 @@ Number of observations (_N) was 0, now 250.
 >         `GBASE' `GRIDXY'
 
 .     graph export "$FIGPDF/13_focal_product_marginal_effect_vs_price.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/13_focal_product_marginal_eff
-    > ect_vs_price.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/13_focal_product_marginal_effect_vs_price.pdf saved as PDF format
 
 .     graph export "$FIGPNG/13_focal_product_marginal_effect_vs_price.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/13_focal_product_marginal_eff
-    > ect_vs_price.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/13_focal_product_marginal_eff
-    > ect_vs_price.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/13_focal_product_marginal_effect_vs_price.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/13_focal_product_marginal_effect_vs_price.png saved as PNG format
 
 . restore
 
@@ -3233,17 +3110,14 @@ file
 >     `GBASE' `GRIDXY'
 
 . graph export "$FIGPDF/14_observed_vs_predicted_shares_simple_logit.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/14_observed_vs_predicted_shar
-    > es_simple_logit.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/14_observed_vs_predicted_shares_simple_logit.pdf saved as PDF format
 
 . graph export "$FIGPNG/14_observed_vs_predicted_shares_simple_logit.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/14_observed_vs_predicted_shar
-    > es_simple_logit.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/14_observed_vs_predicted_shar
-    > es_simple_logit.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/14_observed_vs_predicted_shares_simple_logit.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/14_observed_vs_predicted_shares_simple_logit.png saved as PNG format
 
 . 
 . * 15. Histograma dos resíduos estruturais com curva de densidade kernel.
@@ -3255,20 +3129,17 @@ file
 >     xtitle("`L_XI'") ///
 >     ytitle("Densidade") ///
 >     `GBASE' `GRIDXY'
-(bin=7, start=-1.1600895, width=.55462241)
+(bin=7, start=-1.1600894, width=.55462244)
 
 . graph export "$FIGPDF/15_structural_residual_hist_density.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/15_structural_residual_hist_d
-    > ensity.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/15_structural_residual_hist_density.pdf saved as PDF format
 
 . graph export "$FIGPNG/15_structural_residual_hist_density.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/15_structural_residual_hist_d
-    > ensity.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/15_structural_residual_hist_d
-    > ensity.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/15_structural_residual_hist_density.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/15_structural_residual_hist_density.png saved as PNG format
 
 . 
 . * 16. QQ plot dos resíduos estruturais.
@@ -3281,17 +3152,14 @@ file
 >     `GBASE' `GRIDXY'
 
 . graph export "$FIGPDF/16_structural_residual_qqplot.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/16_structural_residual_qqplot
-    > .pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/16_structural_residual_qqplot.pdf saved as PDF format
 
 . graph export "$FIGPNG/16_structural_residual_qqplot.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/16_structural_residual_qqplot
-    > .png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/16_structural_residual_qqplot
-    > .png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/16_structural_residual_qqplot.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/16_structural_residual_qqplot.png saved as PNG format
 
 . 
 . * 17. Curvas de resposta ao preço dos cinco maiores produtos.
@@ -3311,8 +3179,8 @@ file
 .     tempfile top5_logit
 
 .     save `top5_logit', replace
-(file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000006.tmp not found)
-file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000006.tmp saved as .dta format
+(file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000006.tmp not found)
+file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000006.tmp saved as .dta format
 
 . 
 .     clear
@@ -3327,8 +3195,8 @@ Number of observations (_N) was 0, now 200.
 .     tempfile grid_logit
 
 .     save `grid_logit', replace
-(file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000007.tmp not found)
-file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000007.tmp saved as .dta format
+(file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000007.tmp not found)
+file C:\Users\B03531~1\AppData\Local\Temp\93\ST_1e75c_000007.tmp saved as .dta format
 
 . 
 .     use `top5_logit', clear
@@ -3357,17 +3225,14 @@ file C:\Users\B03531~1\AppData\Local\Temp\21\ST_1fa18_000007.tmp saved as .dta f
 >         `GBASE' `GRIDXY'
 
 .     graph export "$FIGPDF/17_price_response_curves_top5_products.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/17_price_response_curves_top5
-    > _products.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/17_price_response_curves_top5_products.pdf saved as PDF format
 
 .     graph export "$FIGPNG/17_price_response_curves_top5_products.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/17_price_response_curves_top5
-    > _products.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/17_price_response_curves_top5
-    > _products.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/17_price_response_curves_top5_products.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/17_price_response_curves_top5_products.png saved as PNG format
 
 . restore
 
@@ -3446,17 +3311,14 @@ end of do-file
 >         `GBASE' `GRIDHBAR'
 
 .     graph export "$FIGPDF/extra_01_firm_share_concentration.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_01_firm_share_concentra
-    > tion.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/extra_01_firm_share_concentration.pdf saved as PDF format
 
 .     graph export "$FIGPNG/extra_01_firm_share_concentration.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_01_firm_share_concentra
-    > tion.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_01_firm_share_concentra
-    > tion.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_01_firm_share_concentration.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_01_firm_share_concentration.png saved as PNG format
 
 . restore
 
@@ -3473,13 +3335,13 @@ file
 >         `GBASE' `GRIDY'
 
 .     graph export "$FIGPDF/extra_02_nest_sizes.pdf", replace
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_02_nest_sizes.pdf
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/figures/pdf/extra_02_nest_sizes.pdf
     saved as PDF format
 
 .     graph export "$FIGPNG/extra_02_nest_sizes.png", replace width(2800)
-(file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_02_nest_sizes.png not
-    found)
-file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_02_nest_sizes.png
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_02_nest_sizes.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/figures/png/extra_02_nest_sizes.png
     saved as PNG format
 
 . restore
@@ -3498,33 +3360,24 @@ file C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/f
   6.         graph export "$FIGPNG/extra_03_mean_`x'_by_segment.png", replace width(2800)
   7.     restore
   8. }
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_03_mean_cals_by_segment
-    > .pdf saved as PDF format
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_03_mean_cals_by_segment
-    > .png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_03_mean_cals_by_segment
-    > .png saved as PNG format
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_03_mean_fat_by_segment.
-    > pdf saved as PDF format
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_03_mean_fat_by_segment.
-    > png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_03_mean_fat_by_segment.
-    > png saved as PNG format
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_03_mean_sugar_by_segmen
-    > t.pdf saved as PDF format
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_03_mean_sugar_by_segmen
-    > t.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_03_mean_sugar_by_segmen
-    > t.png saved as PNG format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/extra_03_mean_cals_by_segment.pdf saved as PDF format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_03_mean_cals_by_segment.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_03_mean_cals_by_segment.png saved as PNG format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/extra_03_mean_fat_by_segment.pdf saved as PDF format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_03_mean_fat_by_segment.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_03_mean_fat_by_segment.png saved as PNG format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/extra_03_mean_sugar_by_segment.pdf saved as PDF format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_03_mean_sugar_by_segment.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_03_mean_sugar_by_segment.png saved as PNG format
 
 . 
 . * extra_04: correlação entre instrumentos excluídos.
@@ -3599,17 +3452,14 @@ xij variables:
 >        `GBASE'
 
 . graph export "$FIGPDF/extra_04_instrument_correlation_matrix.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_04_instrument_correlati
-    > on_matrix.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/extra_04_instrument_correlation_matrix.pdf saved as PDF format
 
 . graph export "$FIGPNG/extra_04_instrument_correlation_matrix.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_04_instrument_correlati
-    > on_matrix.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_04_instrument_correlati
-    > on_matrix.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_04_instrument_correlation_matrix.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_04_instrument_correlation_matrix.png saved as PNG format
 
 . 
 . * extra_05: resíduos estruturais contra preço.
@@ -3627,17 +3477,14 @@ file
 >     `GBASE' `GRIDXY'
 
 . graph export "$FIGPDF/extra_05_structural_residuals_vs_price.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_05_structural_residuals
-    > _vs_price.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/extra_05_structural_residuals_vs_price.pdf saved as PDF format
 
 . graph export "$FIGPNG/extra_05_structural_residuals_vs_price.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_05_structural_residuals
-    > _vs_price.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_05_structural_residuals
-    > _vs_price.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_05_structural_residuals_vs_price.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_05_structural_residuals_vs_price.png saved as PNG format
 
 . 
 . * extra_06: resíduos estruturais por firma.
@@ -3650,17 +3497,14 @@ file
 >     `GBASE' `GRIDY'
 
 . graph export "$FIGPDF/extra_06_structural_residuals_by_firm.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_06_structural_residuals
-    > _by_firm.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/extra_06_structural_residuals_by_firm.pdf saved as PDF format
 
 . graph export "$FIGPNG/extra_06_structural_residuals_by_firm.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_06_structural_residuals
-    > _by_firm.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_06_structural_residuals
-    > _by_firm.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_06_structural_residuals_by_firm.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_06_structural_residuals_by_firm.png saved as PNG format
 
 . 
 . * extra_07: primeiro estágio, preço observado versus ajustado.
@@ -3669,30 +3513,30 @@ file
 . global ZBOTH "$ZOWN $ZRIVAL"
 
 . reg price $XVARS $ZBOTH
+note: cals omitted because of collinearity.
 note: fat omitted because of collinearity.
-note: rival_cals omitted because of collinearity.
-note: rival_sugar omitted because of collinearity.
+note: sugar omitted because of collinearity.
 
       Source |       SS           df       MS      Number of obs   =        50
 -------------+----------------------------------   F(6, 43)        =      1.59
-       Model |  2.14589991         6  .357649986   Prob > F        =    0.1744
-    Residual |  9.69435009        43  .225450002   R-squared       =    0.1812
+       Model |  2.14589986         6  .357649976   Prob > F        =    0.1744
+    Residual |  9.69435014        43  .225450003   R-squared       =    0.1812
 -------------+----------------------------------   Adj R-squared   =    0.0670
        Total |    11.84025        49  .241637755   Root MSE        =    .47482
 
 ------------------------------------------------------------------------------
        price | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-        cals |  -.0047293    .002801    -1.69   0.099     -.010378    .0009195
+        cals |          0  (omitted)
          fat |          0  (omitted)
-       sugar |   .0231264   .0248398     0.93   0.357    -.0269677    .0732206
-    own_cals |  -.0010493   .0015443    -0.68   0.501    -.0041636    .0020651
-     own_fat |  -.0368122   .0589171    -0.62   0.535    -.1556299    .0820055
-   own_sugar |   .0191069   .0236848     0.81   0.424     -.028658    .0668719
-  rival_cals |          0  (omitted)
-   rival_fat |  -.0025582   .0704447    -0.04   0.971    -.1446236    .1395072
- rival_sugar |          0  (omitted)
-       _cons |   3.634262   5.593268     0.65   0.519    -7.645637    14.91416
+       sugar |          0  (omitted)
+    own_cals |     .00368   .0025404     1.45   0.155    -.0014432    .0088032
+     own_fat |  -.0368123   .0589171    -0.62   0.535      -.15563    .0820055
+   own_sugar |  -.0040195   .0149782    -0.27   0.790    -.0342259    .0261869
+  rival_cals |   .0047293    .002801     1.69   0.099    -.0009195     .010378
+   rival_fat |  -.0025583   .0704448    -0.04   0.971    -.1446238    .1395071
+ rival_sugar |  -.0231264   .0248398    -0.93   0.357    -.0732206    .0269677
+       _cons |  -19.11131   14.31206    -1.34   0.189    -47.97433    9.751708
 ------------------------------------------------------------------------------
 
 . predict price_hat, xb
@@ -3731,17 +3575,14 @@ note: rival_sugar omitted because of collinearity.
 >     `GBASE' `GRIDXY'
 
 . graph export "$FIGPDF/extra_07_first_stage_price_fit.pdf", replace
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/pdf/extra_07_first_stage_price_fi
-    > t.pdf saved as PDF format
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/pdf/extra_07_first_stage_price_fit.pdf saved as PDF format
 
 . graph export "$FIGPNG/extra_07_first_stage_price_fit.png", replace width(2800)
-(file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_07_first_stage_price_fi
-    > t.png not found)
-file
-    C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/figures/png/extra_07_first_stage_price_fi
-    > t.png saved as PNG format
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_07_first_stage_price_fit.png not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira
+    Forma/outputs/stata/figures/png/extra_07_first_stage_price_fit.png saved as PNG format
 
 . 
 end of do-file
@@ -3762,7 +3603,7 @@ end of do-file
 . 
 . log close
       name:  <unnamed>
-       log:  C:\Users\B03531855158\Documents\Replication\Códigos_Lista3/outputs/stata/logs/run_all_stata.log
+       log:  E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 3\Primeira Forma/outputs/stata/logs/run_all_stata.log
   log type:  text
- closed on:   4 Jun 2026, 12:55:44
+ closed on:  15 Dec 2026, 15:03:02
 ------------------------------------------------------------------------------------------------------------------------

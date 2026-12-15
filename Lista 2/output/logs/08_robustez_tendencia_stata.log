@@ -1,0 +1,260 @@
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 2/output/logs/08_robustez_tendencia_stata.log
+  log type:  text
+ opened on:  15 Dec 2026, 14:53:32
+
+. 
+. * -----------------------------------------------------------------------------
+. * Elasticidades nas participações médias (mesmas fórmulas de 03_elasticities).
+. * Lê os parâmetros dos escalares c_*, e a linha/coluna do frango vem de adding-up.
+. * -----------------------------------------------------------------------------
+. capture mata: mata drop aids_elast()
+
+. mata:
+------------------------------------------------- mata (type end to exit) -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+: void aids_elast()
+> {
+>     real matrix G, E, C, S
+>     real colvector b, w, eta
+>     real scalar i, j
+> 
+>     w = (st_numscalar("wbar_bfvl") \ st_numscalar("wbar_pork") \ st_numscalar("wbar_poult") \ st_numscalar("wbar_fish"))
+>     G = J(4, 4, 0)
+>     G[1,1] = st_numscalar("c_g11")
+>     G[1,2] = st_numscalar("c_g12")
+>     G[2,1] = G[1,2]
+>     G[1,4] = st_numscalar("c_g14")
+>     G[4,1] = G[1,4]
+>     G[2,2] = st_numscalar("c_g22")
+>     G[2,4] = st_numscalar("c_g24")
+>     G[4,2] = G[2,4]
+>     G[4,4] = st_numscalar("c_g44")
+>     for (j = 1; j <= 4; j++) {
+>         if (j != 3) {
+>             G[3,j] = -(G[1,j] + G[2,j] + G[4,j])
+>             G[j,3] = G[3,j]
+>         }
+>     }
+>     G[3,3] = -(G[3,1] + G[3,2] + G[3,4])
+> 
+>     b = (st_numscalar("c_b_bfvl") \ st_numscalar("c_b_pork") \ 0 \ st_numscalar("c_b_fish"))
+>     b[3] = -(b[1] + b[2] + b[4])
+> 
+>     E   = -I(4) + G :/ w - (b :/ w) * w'
+>     eta = 1 :+ b :/ w
+>     C   = E + eta * w'
+>     S   = w :* C
+> 
+>     st_numscalar("r_maxeig", max(symeigenvalues((S + S') / 2)))
+>     for (i = 1; i <= 4; i++) {
+>         st_numscalar("r_e"   + strofreal(i), E[i,i])
+>         st_numscalar("r_c"   + strofreal(i), C[i,i])
+>         st_numscalar("r_eta" + strofreal(i), eta[i])
+>     }
+> }
+
+: end
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+. 
+. * -----------------------------------------------------------------------------
+. * Grava uma linha da tabela a partir do gmm ativo.
+. * -----------------------------------------------------------------------------
+. capture program drop aids_post
+
+. program define aids_post
+  1.     args nome com_tendencia
+  2.     foreach p in g11 g12 g14 g22 g24 g44 b_bfvl b_pork b_fish {
+  3.         scalar c_`p' = _b[/`p']
+  4.     }
+  5.     mata: aids_elast()
+  6.     scalar Jm = e(J)
+  7.     foreach g in bfvl pork fish {
+  8.         if "`com_tendencia'" == "1" {
+  9.             scalar tc_`g' = _b[/tend_`g']
+ 10.             scalar tt_`g' = _b[/tend_`g'] / _se[/tend_`g']
+ 11.         }
+ 12.         else {
+ 13.             scalar tc_`g' = .
+ 14.             scalar tt_`g' = .
+ 15.         }
+ 16.     }
+ 17.     * Graus de liberdade do J: 3 equações x 6 instrumentos - 12 parâmetros = 6
+.     * (com tendência: 3 x 7 - 15 = 6).
+.     post robtab ("`nome'") ///
+>         (scalar(r_e1)) (scalar(r_e2)) (scalar(r_e3)) (scalar(r_e4)) ///
+>         (scalar(r_c1)) (scalar(r_c2)) (scalar(r_c3)) (scalar(r_c4)) ///
+>         (scalar(r_eta1)) (scalar(r_eta2)) (scalar(r_eta3)) (scalar(r_eta4)) ///
+>         (scalar(Jm)) (6) (chi2tail(6, scalar(Jm))) (scalar(r_maxeig)) ///
+>         (scalar(tc_bfvl)) (scalar(tt_bfvl)) (scalar(tc_pork)) (scalar(tt_pork)) ///
+>         (scalar(tc_fish)) (scalar(tt_fish))
+ 18. end
+
+. 
+. * -----------------------------------------------------------------------------
+. * Dados
+. * -----------------------------------------------------------------------------
+. use "$PROC_DTA", clear
+
+. 
+. * Participações médias na amostra completa (mesma escolha de 03_elasticities).
+. foreach g of global GOODS {
+  2.     quietly summarize w_`g', meanonly
+  3.     scalar wbar_`g' = r(mean)
+  4. }
+
+. 
+. gen double trend = year - 1990                     // Média de 1970-2010; só afeta os interceptos.
+
+. 
+. drop if missing(w_bfvl, w_pork, w_fish, lngp_bfvl, lngp_pork, lngp_poult, lngp_fish, ln_real_x, L1_lngp_bfvl, L1_lngp_pork, L1_lngp_poult, L1_lngp_fish, trend)
+(1 observation deleted)
+
+. 
+. global Z1  "ln_real_x L1_lngp_bfvl L1_lngp_pork L1_lngp_poult L1_lngp_fish"
+
+. global Z1T "$Z1 trend"
+
+. 
+. postfile robtab str20 modelo ///
+>     double elast_propria_bfvl elast_propria_pork elast_propria_poult elast_propria_fish ///
+>     double elast_propria_comp_bfvl elast_propria_comp_pork elast_propria_comp_poult elast_propria_comp_fish ///
+>     double eta_bfvl eta_pork eta_poult eta_fish ///
+>     double J gl_J p_J max_autovalor_slutsky ///
+>     double tend_bfvl t_tend_bfvl tend_pork t_tend_pork tend_fish t_tend_fish ///
+>     using "$TABLES/robustez_tendencia_stata.dta", replace
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 2/output/tables/robustez_tendencia_stata.dta not found)
+
+. 
+. * -----------------------------------------------------------------------------
+. * 1) Especificação da lista (sem tendência), igual a aids_hsym em 02_estimate.
+. * -----------------------------------------------------------------------------
+. gmm                                                                          ///
+>     (eq_bfvl: w_bfvl - {a_bfvl} - {g11}*(lngp_bfvl-lngp_poult) - {g12}*(lngp_pork-lngp_poult) - {g14}*(lngp_fish-lngp_poult) - {b_bfvl}*ln_real_x) ///
+>     (eq_pork: w_pork - {a_pork} - {g12}*(lngp_bfvl-lngp_poult) - {g22}*(lngp_pork-lngp_poult) - {g24}*(lngp_fish-lngp_poult) - {b_pork}*ln_real_x) ///
+>     (eq_fish: w_fish - {a_fish} - {g14}*(lngp_bfvl-lngp_poult) - {g24}*(lngp_pork-lngp_poult) - {g44}*(lngp_fish-lngp_poult) - {b_fish}*ln_real_x), ///
+>     instruments(eq_bfvl: $Z1)                                               ///
+>     instruments(eq_pork: $Z1)                                               ///
+>     instruments(eq_fish: $Z1)                                               ///
+>     winitial(unadjusted, independent) wmatrix(unadjusted) twostep nolog
+
+Final GMM criterion Q(b) = .9101264
+
+GMM estimation 
+
+Number of parameters =  12
+Number of moments    =  18
+Initial weight matrix: Unadjusted                 Number of obs   =         40
+GMM weight matrix:     Unadjusted
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     /a_bfvl |   .2924222   .2728471     1.07   0.284    -.2423482    .8271926
+        /g11 |  -.1072271   .0642449    -1.67   0.095    -.2331447    .0186906
+        /g12 |  -.1023288   .0324542    -3.15   0.002    -.1659379   -.0387198
+        /g14 |  -.1495251   .0259872    -5.75   0.000     -.200459   -.0985911
+     /b_bfvl |   .1307326   .2030335     0.64   0.520    -.2672057    .5286709
+     /a_pork |   .3756636   .0980486     3.83   0.000     .1834919    .5678353
+        /g22 |  -.0165287   .0955957    -0.17   0.863    -.2038929    .1708356
+        /g24 |  -.0059634   .0226273    -0.26   0.792    -.0503121    .0383854
+     /b_pork |  -.0994567    .072948    -1.36   0.173    -.2424321    .0435188
+     /a_fish |   .1742442    .147043     1.18   0.236    -.1139548    .4624432
+        /g44 |   .1679034   .0167835    10.00   0.000     .1350084    .2007983
+     /b_fish |  -.0433144   .1094093    -0.40   0.692    -.2577528     .171124
+------------------------------------------------------------------------------
+Instruments for equation eq_bfvl: ln_real_x L1_lngp_bfvl L1_lngp_pork L1_lngp_poult L1_lngp_fish _cons
+Instruments for equation eq_pork: ln_real_x L1_lngp_bfvl L1_lngp_pork L1_lngp_poult L1_lngp_fish _cons
+Instruments for equation eq_fish: ln_real_x L1_lngp_bfvl L1_lngp_pork L1_lngp_poult L1_lngp_fish _cons
+
+. aids_post "sem_tendencia" 0
+
+. 
+. * -----------------------------------------------------------------------------
+. * 2) Mesma especificação com tendência linear em cada equação.
+. * -----------------------------------------------------------------------------
+. gmm                                                                          ///
+>     (eq_bfvl: w_bfvl - {a_bfvl} - {tend_bfvl}*trend - {g11}*(lngp_bfvl-lngp_poult) - {g12}*(lngp_pork-lngp_poult) - {g14}*(lngp_fish-lngp_poult) - {b_bfvl}*ln_real_x) ///
+>     (eq_pork: w_pork - {a_pork} - {tend_pork}*trend - {g12}*(lngp_bfvl-lngp_poult) - {g22}*(lngp_pork-lngp_poult) - {g24}*(lngp_fish-lngp_poult) - {b_pork}*ln_real_x) ///
+>     (eq_fish: w_fish - {a_fish} - {tend_fish}*trend - {g14}*(lngp_bfvl-lngp_poult) - {g24}*(lngp_pork-lngp_poult) - {g44}*(lngp_fish-lngp_poult) - {b_fish}*ln_real_x), ///
+>     instruments(eq_bfvl: $Z1T)                                              ///
+>     instruments(eq_pork: $Z1T)                                              ///
+>     instruments(eq_fish: $Z1T)                                              ///
+>     winitial(unadjusted, independent) wmatrix(unadjusted) twostep nolog
+
+Final GMM criterion Q(b) = .2593885
+
+GMM estimation 
+
+Number of parameters =  15
+Number of moments    =  21
+Initial weight matrix: Unadjusted                 Number of obs   =         40
+GMM weight matrix:     Unadjusted
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     /a_bfvl |   .1934765   .1333021     1.45   0.147    -.0677907    .4547437
+  /tend_bfvl |  -.0041316   .0002769   -14.92   0.000    -.0046743   -.0035889
+        /g11 |   .1989712   .0335334     5.93   0.000     .1332469    .2646955
+        /g12 |  -.0397282   .0186964    -2.12   0.034    -.0763724   -.0030839
+        /g14 |  -.0714158   .0133109    -5.37   0.000    -.0975046    -.045327
+     /b_bfvl |   .2042125   .0992003     2.06   0.040     .0097835    .3986416
+     /a_pork |   .3348953   .0709663     4.72   0.000     .1958039    .4739867
+  /tend_pork |  -.0006454   .0001928    -3.35   0.001    -.0010234   -.0002675
+        /g22 |   .0811553   .0274963     2.95   0.003     .0272636     .135047
+        /g24 |  -.0064849   .0119908    -0.54   0.589    -.0299864    .0170165
+     /b_pork |  -.0692136   .0528081    -1.31   0.190    -.1727156    .0342884
+     /a_fish |   .2249696   .0605976     3.71   0.000     .1062005    .3437387
+  /tend_fish |   .0008921   .0001675     5.32   0.000     .0005637    .0012205
+        /g44 |   .0939588   .0111162     8.45   0.000     .0721715    .1157461
+     /b_fish |  -.0808956   .0450888    -1.79   0.073    -.1692681    .0074769
+------------------------------------------------------------------------------
+Instruments for equation eq_bfvl: ln_real_x L1_lngp_bfvl L1_lngp_pork L1_lngp_poult L1_lngp_fish trend _cons
+Instruments for equation eq_pork: ln_real_x L1_lngp_bfvl L1_lngp_pork L1_lngp_poult L1_lngp_fish trend _cons
+Instruments for equation eq_fish: ln_real_x L1_lngp_bfvl L1_lngp_pork L1_lngp_poult L1_lngp_fish trend _cons
+
+. estat overid
+
+  Test of overidentifying restriction:
+
+  Hansen's J chi2(6) = 10.3755 (p = 0.1097)
+
+. aids_post "com_tendencia" 1
+
+. 
+. postclose robtab
+
+. 
+. use "$TABLES/robustez_tendencia_stata.dta", clear
+
+. export delimited using "$TABLES/robustez_tendencia_stata.csv", replace
+(file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 2/output/tables/robustez_tendencia_stata.csv not found)
+file E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 2/output/tables/robustez_tendencia_stata.csv saved
+
+. list modelo elast_propria_* J p_J max_autovalor_slutsky, noobs abbreviate(24)
+
+  +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+  |        modelo | elast_propria_bfvl | elast_propria_pork | elast_propria_poult | elast_propria_fish | elast_propria_comp_bfvl | elast_propria_comp_pork | elast_propria_comp_poult | elast_propria_comp_fish |         J |      p_J |
+  | sem_tendencia |         -1.3602727 |          -.9687552 |            -3.71875 |           .4863271 |              -.76240143 |               -.8258985 |                 -3.53252 |                .5593688 | 36.405056 | 2.30e-06 |
+  |------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+  |                                                                                                       max_autovalor_slutsky                                                                                                        |
+  |                                                                                                                    .1098716                                                                                                        |
+  +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+  +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+  |        modelo | elast_propria_bfvl | elast_propria_pork | elast_propria_poult | elast_propria_fish | elast_propria_comp_bfvl | elast_propria_comp_pork | elast_propria_comp_poult | elast_propria_comp_fish |         J |      p_J |
+  | com_tendencia |         -.77827651 |          -.5958678 |            -.148916 |           -.111594 |              -.10692532 |                -.422768 |                -.0288275 |               -.0761335 | 10.375539 | .1097023 |
+  |------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+  |                                                                                                       max_autovalor_slutsky                                                                                                        |
+  |                                                                                                                     .003541                                                                                                        |
+  +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+
+. 
+. log close
+      name:  <unnamed>
+       log:  E:\Luiz_Temp\Economia-Industrial_Lista-1\Lista 2/output/logs/08_robustez_tendencia_stata.log
+  log type:  text
+ closed on:  15 Dec 2026, 14:53:36
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
