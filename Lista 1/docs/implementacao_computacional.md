@@ -4,10 +4,10 @@ Este documento descreve como a implementação computacional da Lista 1 foi orga
 
 ## 1. Organização dos caminhos
 
-A configuração central está em `Stata/config.do`. O projeto foi ajustado para usar uma raiz fixa:
+A configuração central está em `Stata/config.do`. A raiz do pacote é o diretório de trabalho atual do Stata, que deve ser a pasta `Lista 1/`:
 
 ```stata
-global ROOT "C:/Users/B03531855158/Documents/Replication/Códigos"
+global ROOT "`c(pwd)'"
 ```
 
 A partir dela são definidos:
@@ -21,14 +21,15 @@ global FIGS "$OUT/figures"
 global LOGS "$OUT/logs"
 ```
 
-Assim, os resultados não dependem do diretório ativo do Stata. Essa alteração evita que tabelas, logs ou figuras sejam salvos fora do repositório caso o usuário esteja com outro `cd` aberto.
+Por isso, antes de rodar, abra o Stata na pasta `Lista 1/` (ou use `cd` até ela). Se o diretório ativo for outro, as pastas `data/` e `output/` serão procuradas no lugar errado.
 
 ## 2. Execução principal
 
 A rotina completa é chamada por:
 
 ```stata
-do "C:/Users/B03531855158/Documents/Replication/Códigos/Stata/00_master.do"
+cd "caminho/para/Lista 1"
+do "Stata/00_master.do"
 ```
 
 O `00_master.do` executa os scripts em ordem, registra mensagens no console e salva um log geral em:
@@ -41,12 +42,13 @@ output/logs/stata_master.log
 
 O script `01_prepare_data.do` é responsável por:
 
-1. importar a base bruta `chicken`;
+1. importar a base bruta `data/raw/chicken.dta`;
 2. padronizar nomes das variáveis para minúsculas;
-3. corrigir escalas quando identifica valores anormalmente altos;
-4. ordenar a série temporal anual;
-5. construir as variáveis logarítmicas da demanda;
-6. construir instrumentos contemporâneos, potências e defasagens.
+3. ordenar a série temporal anual;
+4. construir as variáveis logarítmicas da demanda;
+5. construir instrumentos contemporâneos, potências e defasagens.
+
+O arquivo `data/raw/chicken.csv` não é usado: ele perdeu os separadores decimais (por exemplo, `Y = 1045600` em vez de `10456,00`) e o número de dígitos varia ao longo da série, de modo que nenhuma divisão fixa recupera os valores corretos. As versões antigas tentavam corrigir a escala dividindo por constantes e erravam, por um fator de 10, `y` a partir de 1964, `pchick` e `cpi` a partir de 1984 e `pcor` em vários anos. Os resultados publicados não foram afetados, porque o `.dta` sempre foi lido primeiro.
 
 A base tratada é salva em dois formatos:
 
@@ -168,9 +170,26 @@ O script `05_ar_intervals.do` resolve a questão 11. A ideia é testar uma grade
 y_AR = ln_q - beta0 * ln_pch
 ```
 
-Em seguida, testa-se se os instrumentos excluídos são conjuntamente insignificantes na regressão auxiliar de `y_AR` contra controles e instrumentos. O conjunto de valores não rejeitados forma o intervalo Anderson-Rubin.
+Em seguida, testa-se se os instrumentos excluídos são conjuntamente insignificantes na regressão auxiliar de `y_AR` contra controles e instrumentos. O conjunto de valores não rejeitados forma o conjunto de confiança Anderson-Rubin.
 
-O código usa uma grade adaptativa para reduzir o risco de perder regiões aceitas nas caudas.
+Esse conjunto **não precisa ser um intervalo**. Quando o instrumento é fraco, ele pode ser ilimitado e formado por duas semirretas. O algoritmo, idêntico em Stata, R e Python, é:
+
+1. varrer `beta0` em `[-100, 100]` com passo `0,05`;
+2. agrupar os valores aceitos em componentes contíguas;
+3. refinar cada fronteira por bisseção;
+4. declarar uma componente infinita apenas se o p-valor limite for maior que 5%. Quando `|beta0| -> infinito`, o p-valor AR converge para o p-valor do teste dos instrumentos excluídos no primeiro estágio (a estatística de Wald não depende da escala de `y_AR`).
+
+Resultados:
+
+| Modelo | Conjunto AR (95%) | p-valor limite |
+|---|---|---|
+| `Z1` | `(-inf, -0,7668] U [6,1959, +inf)` | 0,109 |
+| `Z2` | vazio | 0,000 |
+| `Z7` | vazio | 0,000 |
+
+Para `Z1`, o F do primeiro estágio (2,66) fica abaixo do valor crítico, então os dados não conseguem descartar elasticidades arbitrariamente grandes em módulo. A versão anterior reportava apenas `(-inf, -0,77]`, porque a grade começava em `[-5, 2]` e não procurava a segunda componente. Para `Z2` e `Z7`, o conjunto vazio indica que nenhum `beta0` é compatível com todas as condições de momento, o que é coerente com a rejeição do teste J de Hansen.
+
+A tabela mantém as colunas antigas (`ar_low`, `ar_high`, `open_left`, `open_right`, ...) descrevendo a componente que contém o valor menos rejeitado (`beta0_minp`), e acrescenta `ar_set`, `n_components`, `p_limit` e `set_unbounded`.
 
 Saída:
 
@@ -208,12 +227,14 @@ com:
 
 O script calcula, para cada nível de força do instrumento:
 
-- estimativa média por 2SLS;
-- estimativa média por MQO;
-- viés absoluto do 2SLS;
-- desvio-padrão do 2SLS;
+- mediana e quartis (25% e 75%) das estimativas 2SLS;
+- mediana das estimativas MQO;
+- viés da mediana do 2SLS;
+- intervalo interquartil do 2SLS (medida de dispersão);
 - F médio do primeiro estágio;
 - cobertura do intervalo convencional de 95%.
+
+Mediana e quartis são usados porque, com um único instrumento, o estimador 2SLS não tem média nem variância finitas. Com instrumento fraco, a média e o desvio-padrão das replicações ficam dominados por poucos valores extremos (por exemplo, média 8,09 e desvio-padrão 105 com `pi = 0,05` na versão Python), sem significado estatístico. As colunas antigas (`mean_iv`/`b_iv`, `sd_iv`, `bias_iv`) continuam na tabela para comparação.
 
 Saídas:
 

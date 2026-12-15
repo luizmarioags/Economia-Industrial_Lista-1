@@ -13,6 +13,14 @@
    y = beta*x + u, com beta verdadeiro = -1
    x = pi*z + v
    pi controla a força do instrumento.
+
+ Medidas resumo:
+   Com um único instrumento, o estimador 2SLS não tem média nem variância
+   finitas. Por isso média e desvio-padrão das replicações ficam instáveis
+   quando o instrumento é fraco (ex.: média 8 e dp 105 com pi = 0,05). A
+   tabela traz mediana e quartis (med_iv, p25_iv, p75_iv, iqr_iv, med_ols,
+   bias_med_iv) e os gráficos usam essas medidas. As colunas antigas
+   (mean_iv, sd_iv, ...) foram mantidas para comparação.
 ********************************************************************/
 
 clear all
@@ -43,6 +51,7 @@ di as text "[Stata] Parâmetros: reps=`reps' | n=`n' | beta verdadeiro=`true_bet
 postfile sim ///
     str10 strength double pi int reps ///
     double mean_iv b_ols bias_iv sd_iv mean_f_fs coverage_95 ///
+    double med_iv p25_iv p75_iv iqr_iv med_ols bias_med_iv ///
     using "$TABS/stata_question_14_simulation.dta", replace
 
 foreach pi in 1 0.5 0.25 0.10 0.05 0.02 {
@@ -101,12 +110,17 @@ foreach pi in 1 0.5 0.25 0.10 0.05 0.02 {
 
     use `draws', clear
 
-    quietly summarize beta_iv
+    quietly summarize beta_iv, detail
     scalar mean_iv  = r(mean)
     scalar sd_iv    = r(sd)
+    scalar p25_iv   = r(p25)
+    scalar med_iv   = r(p50)
+    scalar p75_iv   = r(p75)
+    scalar iqr_iv   = r(p75) - r(p25)
 
-    quietly summarize beta_ols
+    quietly summarize beta_ols, detail
     scalar b_ols    = r(mean)
+    scalar med_ols  = r(p50)
 
     quietly summarize f_fs
     scalar mean_ffs = r(mean)
@@ -114,17 +128,19 @@ foreach pi in 1 0.5 0.25 0.10 0.05 0.02 {
     quietly summarize covered
     scalar cov_iv   = r(mean)
 
-    scalar bias_iv  = mean_iv - `true_beta'
+    scalar bias_iv     = mean_iv - `true_beta'
+    scalar bias_med_iv = med_iv - `true_beta'
 
-    di as text "[Stata] pi=`pi': 2SLS=" %9.6f mean_iv ///
-               " | MQO=" %9.6f b_ols ///
-               " | viés=" %9.6f bias_iv ///
-               " | sd=" %9.6f sd_iv ///
+    di as text "[Stata] pi=`pi': 2SLS mediana=" %9.6f med_iv ///
+               " | IQR=" %9.6f iqr_iv ///
+               " | MQO mediana=" %9.6f med_ols ///
+               " | (média 2SLS=" %9.6f mean_iv " , sd=" %9.6f sd_iv ")" ///
                " | F_fs médio=" %9.2f mean_ffs ///
                " | cobertura=" %9.6f cov_iv
 
     post sim ("pi=`pi'") (`pi') (`reps') ///
-        (mean_iv) (b_ols) (bias_iv) (sd_iv) (mean_ffs) (cov_iv)
+        (mean_iv) (b_ols) (bias_iv) (sd_iv) (mean_ffs) (cov_iv) ///
+        (med_iv) (p25_iv) (p75_iv) (iqr_iv) (med_ols) (bias_med_iv)
 }
 
 postclose sim
@@ -146,18 +162,18 @@ di as text "[Stata] Tabela salva: output/tables/stata_question_14_simulation.csv
 di as text "[Stata] Gerando gráfico auxiliar 1: dispersão do estimador 2SLS"
 
 twoway ///
-    (line sd_iv pi, ///
+    (line iqr_iv pi, ///
         sort ///
         lcolor(navy) ///
         lwidth(medthick)) ///
-    (scatter sd_iv pi, ///
+    (scatter iqr_iv pi, ///
         mcolor(cranberry) ///
         msymbol(circle) ///
         msize(medium)), ///
     title("Dispersão do 2SLS quando o instrumento enfraquece", size(medsmall)) ///
     subtitle("Simulação com redução gradual da força do primeiro estágio", size(small)) ///
     xtitle("Força do instrumento: coeficiente do primeiro estágio ({&pi})", size(small)) ///
-    ytitle("Desvio-padrão das estimativas 2SLS", size(small)) ///
+    ytitle("Intervalo interquartil das estimativas 2SLS", size(small)) ///
     legend( ///
         order(1 "Dispersão das estimativas 2SLS") ///
         cols(1) ///
@@ -167,7 +183,7 @@ twoway ///
         region(lcolor(none) fcolor(none)) ///
     ) ///
     note( ///
-        "Cada ponto representa o desvio-padrão das estimativas 2SLS em 250 repetições da simulação." ///
+        "Cada ponto representa o intervalo interquartil (p75 - p25) das estimativas 2SLS em 250 repetições." ///
         "Valores menores de {&pi} indicam instrumentos mais fracos e maior instabilidade do estimador.", ///
         size(vsmall) ///
     ) ///
@@ -182,24 +198,26 @@ di as text "[Stata] Gráfico salvo: output/figures/stata_fig06_simulation_sd.png
 di as text "[Stata] Gráfico salvo: output/figures/stata_fig06_simulation_sd.pdf"
 
 * ------------------------------------------------------------
-* Gráfico auxiliar 2: estimativa média 2SLS, MQO e valor verdadeiro
+* Gráfico auxiliar 2: mediana do 2SLS (com quartis), MQO e valor verdadeiro
 * ------------------------------------------------------------
 
 di as text "[Stata] Gerando gráfico auxiliar 2: 2SLS, MQO e valor verdadeiro"
 
 twoway ///
     (function y = `true_beta', range(0.02 1) lcolor(gs8) lpattern(dot) lwidth(medthick)) ///
-    (line mean_iv pi, sort lcolor(navy) lpattern(solid) lwidth(medthick)) ///
-    (scatter mean_iv pi, mcolor(navy) msymbol(circle) msize(medium)) ///
-    (line b_ols pi, sort lcolor(cranberry) lpattern(dash) lwidth(medthick)) ///
-    (scatter b_ols pi, mcolor(cranberry) msymbol(triangle) msize(medium)), ///
-    title("2SLS se torna instável quando o instrumento enfraquece") ///
+    (rarea p25_iv p75_iv pi, sort color(navy%15) lwidth(none)) ///
+    (line med_iv pi, sort lcolor(navy) lpattern(solid) lwidth(medthick)) ///
+    (scatter med_iv pi, mcolor(navy) msymbol(circle) msize(medium)) ///
+    (line med_ols pi, sort lcolor(cranberry) lpattern(dash) lwidth(medthick)) ///
+    (scatter med_ols pi, mcolor(cranberry) msymbol(triangle) msize(medium)), ///
+    title("2SLS se aproxima do MQO quando o instrumento enfraquece") ///
     xtitle("Força do instrumento: coeficiente do primeiro estágio ({&pi})") ///
-    ytitle("Estimativa média de {&beta}{subscript:p}") ///
+    ytitle("Mediana das estimativas de {&beta}{subscript:p}") ///
     legend( ///
         order(1 "Valor verdadeiro: {&beta}{subscript:p} = -1" ///
-              2 "Estimativa média por 2SLS" ///
-              4 "Estimativa média por MQO") ///
+              3 "Mediana do 2SLS" ///
+              2 "2SLS: quartis 25%-75%" ///
+              5 "Mediana do MQO") ///
         cols(1) ///
         size(small) ///
         position(3) ///
@@ -273,40 +291,42 @@ use "$TABS/stata_question_14_simulation.dta", clear
 * Variáveis auxiliares apenas para o gráfico principal
 * ------------------------------------------------------------
 
-gen double vies_abs_2sls = abs(bias_iv)
+gen double vies_abs_2sls = abs(bias_med_iv)
 gen double cobertura_pct = 100*coverage_95
 
 label variable pi              "Força do instrumento: coeficiente do primeiro estágio"
-label variable mean_iv         "Elasticidade-preço estimada por 2SLS"
-label variable b_ols           "Elasticidade-preço estimada por MQO"
-label variable vies_abs_2sls   "Viés absoluto do 2SLS"
-label variable sd_iv           "Dispersão do estimador 2SLS"
+label variable med_iv          "Mediana da elasticidade-preço estimada por 2SLS"
+label variable med_ols         "Mediana da elasticidade-preço estimada por MQO"
+label variable vies_abs_2sls   "Viés absoluto da mediana do 2SLS"
+label variable iqr_iv          "Intervalo interquartil do estimador 2SLS"
 label variable mean_f_fs       "Estatística F média do primeiro estágio"
 label variable cobertura_pct   "Cobertura do IC convencional de 95%"
 
 local xlabels 0.02 "0,02" 0.05 "0,05" 0.10 "0,10" 0.25 "0,25" 0.50 "0,50" 1.00 "1,00"
 
 * ------------------------------------------------------------
-* Painel A: estimativa média do parâmetro estrutural
+* Painel A: mediana das estimativas do parâmetro estrutural
 * ------------------------------------------------------------
 
 twoway ///
     (function y = -1, range(0.02 1) lcolor(gs8) lpattern(dot) lwidth(medthick)) ///
-    (line mean_iv pi, sort lcolor(navy) lpattern(solid) lwidth(medthick)) ///
-    (scatter mean_iv pi, mcolor(navy) msymbol(circle) msize(medium)) ///
-    (line b_ols pi, sort lcolor(cranberry) lpattern(dash) lwidth(medthick)) ///
-    (scatter b_ols pi, mcolor(cranberry) msymbol(triangle) msize(medium)), ///
+    (rarea p25_iv p75_iv pi, sort color(navy%15) lwidth(none)) ///
+    (line med_iv pi, sort lcolor(navy) lpattern(solid) lwidth(medthick)) ///
+    (scatter med_iv pi, mcolor(navy) msymbol(circle) msize(medium)) ///
+    (line med_ols pi, sort lcolor(cranberry) lpattern(dash) lwidth(medthick)) ///
+    (scatter med_ols pi, mcolor(cranberry) msymbol(triangle) msize(medium)), ///
     xscale(log) ///
     xlabel(`xlabels', labsize(vsmall)) ///
     ylabel(, labsize(vsmall)) ///
     yline(0, lcolor(gs12) lpattern(solid)) ///
-    title("A. Estimativa média do parâmetro estrutural", size(small)) ///
+    title("A. Mediana das estimativas do parâmetro estrutural", size(small)) ///
     xtitle("Força do instrumento: coeficiente do primeiro estágio ({&pi})", size(vsmall)) ///
     ytitle("Elasticidade-preço ({&beta}{subscript:p})", size(vsmall) margin(small)) ///
     legend( ///
         order(1 "Valor verdadeiro: {&beta}{subscript:p} = -1" ///
-              2 "Estimativa média por 2SLS" ///
-              4 "Estimativa média por MQO") ///
+              3 "Mediana do 2SLS" ///
+              2 "2SLS: quartis 25%-75%" ///
+              5 "Mediana do MQO") ///
         cols(1) ///
         size(vsmall) ///
         position(3) ///
@@ -327,7 +347,7 @@ twoway ///
     xscale(log) ///
     xlabel(`xlabels', labsize(vsmall)) ///
     ylabel(, labsize(vsmall)) ///
-    title("B. Viés absoluto do estimador 2SLS", size(small)) ///
+    title("B. Viés absoluto da mediana do 2SLS", size(small)) ///
     xtitle("Força do instrumento: coeficiente do primeiro estágio ({&pi})", size(vsmall)) ///
     ytitle("Viés absoluto", size(vsmall) margin(small)) ///
     legend(off) ///
@@ -340,14 +360,14 @@ twoway ///
 * ------------------------------------------------------------
 
 twoway ///
-    (line sd_iv pi, sort lcolor(forest_green) lpattern(solid) lwidth(medthick)) ///
-    (scatter sd_iv pi, mcolor(forest_green) msymbol(circle) msize(medium)), ///
+    (line iqr_iv pi, sort lcolor(forest_green) lpattern(solid) lwidth(medthick)) ///
+    (scatter iqr_iv pi, mcolor(forest_green) msymbol(circle) msize(medium)), ///
     xscale(log) ///
     xlabel(`xlabels', labsize(vsmall)) ///
     ylabel(, labsize(vsmall)) ///
     title("C. Dispersão do estimador 2SLS", size(small)) ///
     xtitle("Força do instrumento: coeficiente do primeiro estágio ({&pi})", size(vsmall)) ///
-    ytitle("Desvio-padrão do 2SLS", size(vsmall) margin(small)) ///
+    ytitle("Intervalo interquartil do 2SLS", size(vsmall) margin(small)) ///
     legend(off) ///
     graphregion(color(white)) ///
     plotregion(color(white)) ///
@@ -398,7 +418,7 @@ graph combine ///
     subtitle("À esquerda do eixo horizontal, o instrumento é mais fraco; à direita, mais forte", size(vsmall)) ///
     note( ///
         "A força do instrumento é medida pelo coeficiente do primeiro estágio ({&pi}) na equação simulada." ///
-        "O parâmetro estrutural verdadeiro é {&beta}{subscript:p} = -1." ///
+        "O parâmetro estrutural verdadeiro é {&beta}{subscript:p} = -1. Medianas e quartis são usados porque o 2SLS exatamente identificado não tem média nem variância finitas." ///
         "Quando o instrumento enfraquece, o 2SLS fica mais viesado, mais disperso e a inferência convencional torna-se menos confiável.", ///
         size(vsmall) ///
     ) ///

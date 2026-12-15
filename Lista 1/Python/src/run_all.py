@@ -8,7 +8,7 @@ from simulation import run_simulation
 
 if __name__ == "__main__":
     log_step("INÍCIO DA REPLICAÇÃO EM PYTHON")
-    log_step("Rodando prepare_data(): importação, correção de escala e criação de variáveis")
+    log_step("Rodando prepare_data(): importação e criação de variáveis")
     prepare_data()
     log_step("Rodando run_estimations(): MQO, 2SLS, primeiro estágio, GMM, Hansen J e AR")
     run_estimations()

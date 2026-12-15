@@ -62,4 +62,4 @@ python run_all_python.py
 
 ## Observação importante
 
-O arquivo de dados `data/exemplo.csv` não foi enviado junto com os `.do`; por isso o pacote está pronto para execução, mas os outputs finais serão gerados quando esse CSV for colocado na pasta `data/`.
+A base `data/exemplo.csv` (cereais matinais, 1992) já está incluída no repositório. A partição de mercado do bem externo usada na inversão de Berry é `S0 = 0.2429`, definida em `python/config.py` e nos arquivos de configuração equivalentes em R e Stata.

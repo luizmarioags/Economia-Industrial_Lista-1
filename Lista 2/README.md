@@ -64,6 +64,17 @@ source("R/run_all_aids_R.R")
 
 Os resultados R serão salvos nas mesmas pastas `output/`.
 
+## Como rodar no Python
+
+A partir da raiz deste pacote (`Lista 2/`):
+
+```bash
+pip install -r Python/requirements.txt
+python Python/run_all_aids_py.py
+```
+
+Os arquivos do Python usam o sufixo `_PY` e são salvos nas mesmas pastas `data/processed/` e `output/`. Ao final, o script compara coeficientes e elasticidades com os resultados do Stata (`comparacao_PY_vs_Stata_*.csv`). As pastas `Python/data/` e `Python/output/` são cópias antigas e não são usadas pelo script.
+
 ## Observação importante
 
 Os scripts são muito comentados para que cada etapa fique clara. Eles não usam rotinas prontas de estimação AIDS. A estimação é implementada diretamente com GMM/IV, conforme a orientação da lista.

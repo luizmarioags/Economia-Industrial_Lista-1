@@ -259,34 +259,24 @@ readr::write_csv(do.call(rbind, comp_all), file.path(TABS, "r_question_09_compar
 log_step("Tabelas salvas: r_question_08_first_stage_all.csv e r_question_09_comparative.csv")
 
 # ====================================================================
-# Questão 11: intervalos Anderson-Rubin por grade
-# CORREÇÃO: grade AR adaptativa; beta0_minp, p_min, open_left/open_right e n_expand salvos
+# Questão 11: conjuntos Anderson-Rubin
+# Varredura em [-100, 100] + bisseção; o conjunto pode ser união de intervalos.
 # ====================================================================
-log_step("Questão 11: calculando intervalos Anderson-Rubin para Z1, Z2 e Z7 com grade adaptativa")
-
-fmt_num <- function(x, digits = 4) {
-  ifelse(is.na(x), "NA", formatC(x, format = "f", digits = digits))
-}
-fmt_ar <- function(ar) {
-  left  <- ifelse(isTRUE(ar$open_left), "-infinito", fmt_num(ar$ar_low, 4))
-  right <- ifelse(isTRUE(ar$open_right), "+infinito", fmt_num(ar$ar_high, 4))
-  paste0("[", left, ", ", right, "]")
-}
+log_step("Questão 11: conjuntos Anderson-Rubin para Z1, Z2 e Z7 (varredura em [-100, 100] + bisseção)")
 
 ar_rows <- lapply(c("Z1", "Z2", "Z7"), function(model) {
   inst <- INSTRUMENTS[[model]]
   log_step(sprintf("  AR %s (instrumentos: %s)", model, paste(inst, collapse = ", ")))
-  ar   <- ar_interval(dat, inst_vars = inst,
-                      beta_grid = seq(-5, 2, by = 0.005),
-                      expand_grid = TRUE,
-                      expand_by = 2,
-                      max_expand = 20,
-                      max_abs_beta = 100,
-                      min_tail_hits = 3)
-  log_step(sprintf("    IC AR = %s | beta0 menos rejeitado=%.4f | p_max=%.6f | p_min=%.6f | grade_final=[%.4f, %.4f] | expansoes=%d | aberto_esq=%s | aberto_dir=%s | vazio=%s",
-                   fmt_ar(ar), ar$beta0_minp, ar$p_max, ar$p_min,
-                   ar$grid_min, ar$grid_max, ar$n_expand,
-                   ar$open_left, ar$open_right, ar$empty_interval))
+  ar <- withCallingHandlers(
+    ar_interval(dat, inst_vars = inst, alpha = 0.05,
+                max_abs_beta = 100, coarse_step = 0.05, verbose = FALSE),
+    warning = function(w) {
+      log_step(sprintf("  [AVISO ar_interval %s]: %s", model, conditionMessage(w)))
+      invokeRestart("muffleWarning")
+    }
+  )
+  log_step(sprintf("    Conjunto AR = %s | componentes=%d | p_limite(|beta0|->inf)=%.6f | beta0 menos rejeitado=%.4f | p_max=%.6f",
+                   ar$ar_set, ar$n_components, ar$p_limit, ar$beta0_minp, ar$p_max))
   cbind(model = model, k_inst = length(inst), ar)
 })
 ar_tab <- do.call(rbind, ar_rows)

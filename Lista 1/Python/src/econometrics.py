@@ -2,8 +2,9 @@
 Funções econométricas: MQO, 2SLS, GMM, Hansen J, Wald, AR e MOP.
 CORREÇÕES APLICADAS:
   - mop_f_eff(): retorna np.nan com aviso quando denominador ~ 0
-  - ar_interval(): alerta quando IC toca limites da grade;
-                   retorna beta0_minp, p_min, open_left, open_right
+  - ar_interval(): varredura completa em [-100, 100] + bisseção nas fronteiras;
+                   reporta conjuntos AR que são união de intervalos e usa o
+                   p-valor limite (primeiro estágio) para decidir se há caudas infinitas
 """
 import numpy as np
 import pandas as pd
@@ -211,250 +212,167 @@ def mop_cv_tsls_lista1(model: str) -> dict:
     return cv_tab.get(str(model).upper(), {"cv5": np.nan, "cv10": np.nan, "cv20": np.nan})
 
 
-def ar_interval(data: pd.DataFrame, inst_vars, beta_grid=None, alpha: float = 0.05,
-                expand_grid: bool = True, expand_by: float = 2.0,
-                max_expand: int = 20, max_abs_beta: float = 100.0,
-                min_tail_hits: int = 3, verbose: bool = True) -> dict:
+def ar_pvalue_factory(data: pd.DataFrame, inst_vars):
     """
-    Intervalo Anderson-Rubin por inversão de grade adaptativa.
+    Prepara a função beta0 -> p-valor do teste Anderson-Rubin (Wald robusto HC1, F).
 
-    Correções aplicadas:
-      - Expande automaticamente a grade quando o IC toca bmin/bmax.
-      - Reconhece IC aberto à esquerda/direita após toques persistentes na
-        mesma borda, evitando perseguir artificialmente -infinito/+infinito.
-      - Quando nenhum beta0 é aceito, expande simetricamente até max_abs_beta;
-        a grade final capada é efetivamente avaliada antes de declarar IC vazio.
-      - beta0_minp é o beta0 com MAIOR p-valor AR, alinhado ao Stata.
-      - Retorna p_min, p_max, limites reportados e limites observados na grade.
+    Para cada beta0 candidato, regride-se y_AR = ln_q - beta0*ln_pch em
+    constante + controles (ln_y, ln_pb) + instrumentos excluídos e testa-se
+    conjuntamente que os coeficientes dos instrumentos são zero.
+
+    Retorna também p_limit: o limite do p-valor AR quando |beta0| -> infinito.
+    Como a estatística de Wald é invariante à escala de y_AR, esse limite é
+    exatamente o p-valor do teste dos instrumentos excluídos no primeiro
+    estágio (ln_pch em controles + instrumentos). Se p_limit >= alpha, o
+    conjunto AR é ilimitado: contém as duas caudas (-inf, a] e [b, +inf).
     """
-    if beta_grid is None:
-        beta_grid = np.arange(-5.0, 2.0001, 0.005)
-
-    beta_grid = np.asarray(beta_grid, dtype=float)
-    if beta_grid.size < 2:
-        raise ValueError("ar_interval: beta_grid precisa ter pelo menos dois pontos.")
-
     inst_vars = list(inst_vars)
     keep = ["ln_q", "ln_pch", "ln_y", "ln_pb"] + inst_vars
     d = data[keep].dropna().copy()
     if d.empty:
         raise ValueError("ar_interval: nenhuma observação completa para as variáveis informadas.")
 
-    grid_initial_min = float(np.nanmin(beta_grid))
-    grid_initial_max = float(np.nanmax(beta_grid))
-    step = float(abs(beta_grid[1] - beta_grid[0]))
-    if step <= 0 or not np.isfinite(step):
-        raise ValueError("ar_interval: passo da grade inválido.")
+    X_ar = add_const(d[["ln_y", "ln_pb"] + inst_vars])
+    x_cols = list(X_ar.columns)
+    R = np.zeros((len(inst_vars), X_ar.shape[1]))
+    for j, var in enumerate(inst_vars):
+        R[j, x_cols.index(var)] = 1
+    x_np = X_ar.to_numpy()
+    ln_q = d["ln_q"].to_numpy()
+    ln_pch = d["ln_pch"].to_numpy()
 
-    def make_grid(bmin: float, bmax: float) -> np.ndarray:
-        n_steps = int(np.floor((bmax - bmin) / step + 1e-9))
-        bg = bmin + step * np.arange(n_steps + 1)
-        if bg.size == 0:
-            bg = np.array([bmin], dtype=float)
-        if bg[-1] < bmax - step / 10:
-            bg = np.append(bg, bmax)
-        return bg.astype(float)
+    def p_of(y):
+        fit = ols_hc1(y, x_np)
+        return wald_test(fit["beta"], fit["vcov"], R, df_denom=fit["df"])["p"]
 
-    def eval_grid(bg: np.ndarray) -> dict:
-        accepted = np.zeros(bg.size, dtype=bool)
-        pvals = np.full(bg.size, np.nan, dtype=float)
-        X_ar = add_const(d[["ln_y", "ln_pb"] + inst_vars])
-        x_cols = list(X_ar.columns)
-        q = len(inst_vars)
-        R = np.zeros((q, X_ar.shape[1]))
-        for j, var in enumerate(inst_vars):
-            R[j, x_cols.index(var)] = 1
+    def pval(b0: float) -> float:
+        return p_of(ln_q - b0 * ln_pch)
 
-        x_np = X_ar.to_numpy()
-        ln_q = d["ln_q"].to_numpy()
-        ln_pch = d["ln_pch"].to_numpy()
+    p_limit = p_of(ln_pch)
+    return pval, p_limit, int(len(d))
 
-        for i, b0 in enumerate(bg):
-            y_ar = ln_q - b0 * ln_pch
-            fit = ols_hc1(y_ar, x_np)
-            wt = wald_test(fit["beta"], fit["vcov"], R, df_denom=fit["df"])
-            pvals[i] = wt["p"]
-            accepted[i] = wt["p"] >= alpha
 
-        grid_min = float(np.nanmin(bg))
-        grid_max = float(np.nanmax(bg))
-        p_min = float(np.nanmin(pvals)) if np.isfinite(pvals).any() else np.nan
-        p_max = float(np.nanmax(pvals)) if np.isfinite(pvals).any() else np.nan
+def ar_interval(data: pd.DataFrame, inst_vars, alpha: float = 0.05,
+                max_abs_beta: float = 100.0, coarse_step: float = 0.05,
+                n_bisect: int = 40, verbose: bool = True) -> dict:
+    """
+    Conjunto de confiança Anderson-Rubin por varredura completa + refinamento.
 
-        if np.isfinite(p_max):
-            beta0_minp = float(np.nanmean(bg[np.isclose(pvals, p_max, rtol=1e-12, atol=1e-14)]))
+    Algoritmo (idêntico nas versões Python, R e Stata do pacote):
+      1. Varre beta0 em [-max_abs_beta, max_abs_beta] com passo coarse_step.
+      2. Agrupa os pontos aceitos (p >= alpha) em componentes contíguas.
+         O conjunto AR pode ser uma UNIÃO de intervalos disjuntos — com
+         instrumento fraco, tipicamente (-inf, a] U [b, +inf).
+      3. Refina cada fronteira interna por bisseção entre o último ponto
+         rejeitado e o primeiro aceito (n_bisect iterações).
+      4. Uma componente que encosta em +-max_abs_beta é declarada aberta
+         (infinita) somente se p_limit >= alpha, em que p_limit é o p-valor
+         do primeiro estágio, limite exato do p-valor AR quando |beta0| -> inf.
+
+    Colunas mantidas por compatibilidade com os scripts de Comparativo/:
+      ar_low, ar_high          componente que contém beta0_minp (NaN no lado aberto)
+      ar_low_grid, ar_high_grid a mesma componente, limitada a +-max_abs_beta
+      open_left, open_right    componente principal aberta à esquerda/direita
+      empty_interval           nenhum beta0 aceito
+    Colunas novas:
+      ar_set                   descrição do conjunto inteiro, ex. "(-inf, -0.7668] U [6.1959, +inf)"
+      n_components             número de intervalos disjuntos
+      p_limit                  p-valor AR quando |beta0| -> infinito
+      set_unbounded            conjunto contém as duas caudas
+    Limitação: componentes ou lacunas mais estreitas que coarse_step podem
+    não ser detectadas.
+    """
+    inst_vars = list(inst_vars)
+    label = "+".join(inst_vars)
+    pval, p_limit, n_obs = ar_pvalue_factory(data, inst_vars)
+    B = float(max_abs_beta)
+
+    n_steps = int(round(2 * B / coarse_step))
+    grid = np.round(-B + coarse_step * np.arange(n_steps + 1), 10)
+    pvals = np.array([pval(b) for b in grid])
+    acc = pvals >= alpha
+
+    imax = int(np.nanargmax(pvals))
+    beta0_minp = float(grid[imax])
+    p_min = float(np.nanmin(pvals))
+    p_max = float(np.nanmax(pvals))
+    set_unbounded = bool(p_limit >= alpha)
+
+    def bisect(lo_b, hi_b, lo_acc):
+        """Fronteira entre lo_b e hi_b; lo_acc indica se lo_b é aceito."""
+        for _ in range(n_bisect):
+            mid = 0.5 * (lo_b + hi_b)
+            if (pval(mid) >= alpha) == lo_acc:
+                lo_b = mid
+            else:
+                hi_b = mid
+        return 0.5 * (lo_b + hi_b)
+
+    comps = []  # lista de (low, high, open_left, open_right)
+    i = 0
+    n = grid.size
+    while i < n:
+        if not acc[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < n and acc[j + 1]:
+            j += 1
+        if i == 0:
+            low, o_left = (-np.inf, True) if set_unbounded else (grid[0], False)
         else:
-            beta0_minp = np.nan
-
-        if not accepted.any():
-            return {
-                "accepted": accepted,
-                "pvals": pvals,
-                "low": np.nan,
-                "high": np.nan,
-                "beta0_minp": beta0_minp,
-                "p_min": p_min,
-                "p_max": p_max,
-                "open_left": False,
-                "open_right": False,
-                "grid_min": grid_min,
-                "grid_max": grid_max,
-                "npoints_final": int(bg.size),
-            }
-
-        low = float(np.nanmin(bg[accepted]))
-        high = float(np.nanmax(bg[accepted]))
-        return {
-            "accepted": accepted,
-            "pvals": pvals,
-            "low": low,
-            "high": high,
-            "beta0_minp": beta0_minp,
-            "p_min": p_min,
-            "p_max": p_max,
-            "open_left": bool(low <= grid_min + step),
-            "open_right": bool(high >= grid_max - step),
-            "grid_min": grid_min,
-            "grid_max": grid_max,
-            "npoints_final": int(bg.size),
-        }
-
-    bmin = max(float(np.nanmin(beta_grid)), -float(max_abs_beta))
-    bmax = min(float(np.nanmax(beta_grid)),  float(max_abs_beta))
-
-    n_expand = 0
-    left_hits = 0
-    right_hits = 0
-    declared_left = False
-    declared_right = False
-
-    while True:
-        beta_grid_now = make_grid(bmin, bmax)
-        res = eval_grid(beta_grid_now)
-
-        if not res["accepted"].any():
-            left_hits = 0
-            right_hits = 0
-            declared_left = False
-            declared_right = False
-
-            can_expand_left = expand_grid and (bmin > -max_abs_beta)
-            can_expand_right = expand_grid and (bmax < max_abs_beta)
-            can_expand_more = (can_expand_left or can_expand_right) and n_expand < max_expand
-
-            if can_expand_more:
-                old_bmin, old_bmax = bmin, bmax
-                if can_expand_left:
-                    bmin = max(-max_abs_beta, bmin - expand_by)
-                if can_expand_right:
-                    bmax = min(max_abs_beta, bmax + expand_by)
-
-                if not (np.isclose(old_bmin, bmin) and np.isclose(old_bmax, bmax)):
-                    n_expand += 1
-                    if verbose:
-                        print(
-                            f"ar_interval [{'+'.join(inst_vars)}]: sem região aceita; "
-                            f"ampliando grade para [{bmin:.4f}, {bmax:.4f}] "
-                            f"(expansão {n_expand}/{max_expand})."
-                        )
-                    continue
-            break
-
-        if res["open_left"]:
-            left_hits += 1
+            low, o_left = bisect(grid[i - 1], grid[i], False), False
+        if j == n - 1:
+            high, o_right = (np.inf, True) if set_unbounded else (grid[-1], False)
         else:
-            left_hits = 0
-        if res["open_right"]:
-            right_hits += 1
-        else:
-            right_hits = 0
+            high, o_right = bisect(grid[j], grid[j + 1], True), False
+        comps.append((float(low), float(high), o_left, o_right, int(i), int(j)))
+        i = j + 1
 
-        if res["open_left"] and left_hits >= min_tail_hits:
-            declared_left = True
-        if res["open_right"] and right_hits >= min_tail_hits:
-            declared_right = True
+    def fmt(c):
+        lo = "(-inf" if np.isinf(c[0]) else f"[{c[0]:.4f}"
+        hi = "+inf)" if np.isinf(c[1]) else f"{c[1]:.4f}]"
+        return f"{lo}, {hi}"
 
-        need_left = res["open_left"] and not declared_left
-        need_right = res["open_right"] and not declared_right
+    empty = len(comps) == 0
+    ar_set = "vazio" if empty else " U ".join(fmt(c) for c in comps)
 
-        can_expand_left = expand_grid and need_left and (bmin > -max_abs_beta)
-        can_expand_right = expand_grid and need_right and (bmax < max_abs_beta)
-        can_expand_more = (can_expand_left or can_expand_right) and n_expand < max_expand
-
-        if can_expand_more:
-            old_bmin, old_bmax = bmin, bmax
-            if can_expand_left:
-                bmin = max(-max_abs_beta, bmin - expand_by)
-            if can_expand_right:
-                bmax = min(max_abs_beta, bmax + expand_by)
-
-            if not (np.isclose(old_bmin, bmin) and np.isclose(old_bmax, bmax)):
-                n_expand += 1
-                if verbose:
-                    sides = []
-                    if can_expand_left:
-                        sides.append("esquerda")
-                    if can_expand_right:
-                        sides.append("direita")
-                    print(
-                        f"ar_interval [{'+'.join(inst_vars)}]: IC tocou borda ({' e '.join(sides)}); "
-                        f"ampliando grade para [{bmin:.4f}, {bmax:.4f}] "
-                        f"(expansão {n_expand}/{max_expand})."
-                    )
-                continue
-
-        break
-
-    has_accept = bool(res["accepted"].any())
-    final_open_left = bool(
-        has_accept and res["open_left"] and
-        (declared_left or bmin <= -max_abs_beta or n_expand >= max_expand)
-    )
-    final_open_right = bool(
-        has_accept and res["open_right"] and
-        (declared_right or bmax >= max_abs_beta or n_expand >= max_expand)
-    )
-
-    ar_low_report = float(res["low"]) if has_accept and not final_open_left else np.nan
-    ar_high_report = float(res["high"]) if has_accept and not final_open_right else np.nan
-
-    if not has_accept:
-        warnings.warn(
-            f"ar_interval [{'+'.join(inst_vars)}]: nenhum beta0 aceito após {n_expand} expansão(ões). "
-            f"O IC AR foi tratado como vazio na grade final [{res['grid_min']:.4f}, {res['grid_max']:.4f}]."
-        )
+    if empty:
+        main = None
     else:
-        if final_open_left:
-            warnings.warn(
-                f"ar_interval [{'+'.join(inst_vars)}]: IC AR tratado como aberto à esquerda; "
-                f"menor beta aceito na grade final = {res['low']:.4f}."
-            )
-        if final_open_right:
-            warnings.warn(
-                f"ar_interval [{'+'.join(inst_vars)}]: IC AR tratado como aberto à direita; "
-                f"maior beta aceito na grade final = {res['high']:.4f}."
-            )
+        main = next((c for c in comps if c[4] <= imax <= c[5]), comps[0])
+
+    if not empty:
+        for c in comps:
+            if (c[4] == 0 or c[5] == n - 1) and not set_unbounded:
+                warnings.warn(
+                    f"ar_interval [{label}]: componente encosta em +-{B:g}, mas p_limit={p_limit:.4f} < alpha; "
+                    f"o conjunto é limitado e pode se estender além da grade. Aumente max_abs_beta."
+                )
+
+    if verbose:
+        print(f"ar_interval [{label}]: conjunto AR = {ar_set} | p_limit = {p_limit:.6f} | "
+              f"componentes = {len(comps)}")
 
     return {
-        "ar_low": ar_low_report,
-        "ar_high": ar_high_report,
-        "ar_low_grid": float(res["low"]) if np.isfinite(res["low"]) else np.nan,
-        "ar_high_grid": float(res["high"]) if np.isfinite(res["high"]) else np.nan,
-        "beta0_minp": float(res["beta0_minp"]) if np.isfinite(res["beta0_minp"]) else np.nan,
-        "p_min": float(res["p_min"]) if np.isfinite(res["p_min"]) else np.nan,
-        "p_max": float(res["p_max"]) if np.isfinite(res["p_max"]) else np.nan,
-        "grid_initial_min": grid_initial_min,
-        "grid_initial_max": grid_initial_max,
-        "grid_min": float(res["grid_min"]),
-        "grid_max": float(res["grid_max"]),
-        "grid_step": step,
-        "n_expand": int(n_expand),
-        "npoints_final": int(res["npoints_final"]),
-        "max_abs_beta": float(max_abs_beta),
-        "min_tail_hits": int(min_tail_hits),
-        "tail_hits_left": int(left_hits),
-        "tail_hits_right": int(right_hits),
-        "open_left": bool(final_open_left),
-        "open_right": bool(final_open_right),
-        "empty_interval": bool(not has_accept),
+        "N": n_obs,
+        "ar_low": np.nan if empty or main[2] else main[0],
+        "ar_high": np.nan if empty or main[3] else main[1],
+        "ar_low_grid": np.nan if empty else max(main[0], -B),
+        "ar_high_grid": np.nan if empty else min(main[1], B),
+        "beta0_minp": beta0_minp,
+        "p_min": p_min,
+        "p_max": p_max,
+        "grid_min": -B,
+        "grid_max": B,
+        "grid_step": float(coarse_step),
+        "n_expand": 0,
+        "npoints_final": int(n),
+        "open_left": bool(False if empty else main[2]),
+        "open_right": bool(False if empty else main[3]),
+        "empty_interval": bool(empty),
+        "n_components": int(len(comps)),
+        "ar_set": ar_set,
+        "p_limit": float(p_limit),
+        "set_unbounded": set_unbounded,
     }
